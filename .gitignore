@@ -1,0 +1,8 @@
+.local/
+.env*
+*.pem
+*.key
+*.class
+*.jar
+__pycache__/
+.DS_Store

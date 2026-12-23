@@ -1,0 +1,1486 @@
+{
+  "kind": "List",
+  "apiVersion": "v1",
+  "items": [
+    {
+      "kind": "PersistentVolumeClaim",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "database",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "2Gi"
+          }
+        }
+      }
+    },
+    {
+      "kind": "PersistentVolumeClaim",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "events",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "2Gi"
+          }
+        }
+      }
+    },
+    {
+      "kind": "PersistentVolumeClaim",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "mailbox",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "256Mi"
+          }
+        }
+      }
+    },
+    {
+      "kind": "PersistentVolumeClaim",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "payments",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "256Mi"
+          }
+        }
+      }
+    },
+    {
+      "kind": "PersistentVolumeClaim",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "deliveries",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "256Mi"
+          }
+        }
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "api",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "api"
+        },
+        "ports": [
+          {
+            "name": "tcp-8080",
+            "port": 8080,
+            "targetPort": 8080
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "inventory",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "inventory"
+        },
+        "ports": [
+          {
+            "name": "tcp-8092",
+            "port": 8092,
+            "targetPort": 8092
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "orders",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "orders"
+        },
+        "ports": [
+          {
+            "name": "tcp-8093",
+            "port": 8093,
+            "targetPort": 8093
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "payment",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "payment"
+        },
+        "ports": [
+          {
+            "name": "tcp-8094",
+            "port": 8094,
+            "targetPort": 8094
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "db",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "db"
+        },
+        "ports": [
+          {
+            "name": "tcp-5432",
+            "port": 5432,
+            "targetPort": 5432
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "redis",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "redis"
+        },
+        "ports": [
+          {
+            "name": "tcp-6379",
+            "port": 6379,
+            "targetPort": 6379
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "broker",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "broker"
+        },
+        "ports": [
+          {
+            "name": "tcp-9092",
+            "port": 9092,
+            "targetPort": 9092
+          },
+          {
+            "name": "tcp-9093",
+            "port": 9093,
+            "targetPort": 9093
+          }
+        ],
+        "publishNotReadyAddresses": true
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "gateway",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "gateway"
+        },
+        "ports": [
+          {
+            "name": "tcp-8090",
+            "port": 8090,
+            "targetPort": 8090
+          },
+          {
+            "name": "tcp-8095",
+            "port": 8095,
+            "targetPort": 8095
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Service",
+      "apiVersion": "v1",
+      "metadata": {
+        "name": "analytics",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "selector": {
+          "app": "analytics"
+        },
+        "ports": [
+          {
+            "name": "tcp-8091",
+            "port": 8091,
+            "targetPort": 8091
+          }
+        ]
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "db",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "db"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "db"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "db",
+                "image": "postgres:16-alpine",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "96Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "POSTGRES_DB",
+                    "value": "agriconnect_v2"
+                  },
+                  {
+                    "name": "POSTGRES_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_DB_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "POSTGRES_USER",
+                    "value": "agri"
+                  },
+                  {
+                    "name": "PGDATA",
+                    "value": "/var/lib/postgresql/data/pgdata"
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "database",
+                    "mountPath": "/var/lib/postgresql/data",
+                    "readOnly": false
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 5432
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "pg_isready",
+                      "-U",
+                      "agri",
+                      "-d",
+                      "agriconnect_v2"
+                    ]
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35,
+            "volumes": [
+              {
+                "name": "database",
+                "persistentVolumeClaim": {
+                  "claimName": "database"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "redis",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "redis"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "redis"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "redis",
+                "image": "redis:7.4-alpine",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "32Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "REDISCLI_AUTH",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_REDIS_PASSWORD"
+                      }
+                    }
+                  }
+                ],
+                "args": [
+                  "sh",
+                  "-ec",
+                  "exec redis-server --requirepass \"$REDISCLI_AUTH\" --save \"\" --appendonly no --maxmemory 64mb --maxmemory-policy noeviction"
+                ],
+                "ports": [
+                  {
+                    "containerPort": 6379
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "sh",
+                      "-ec",
+                      "redis-cli ping | grep -q PONG"
+                    ]
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "broker",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "broker"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "broker"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "broker",
+                "image": "apache/kafka:4.0.0",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "384Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "CLUSTER_ID",
+                    "value": "MkU3OEVBNTcwNTJENDM2Qk"
+                  },
+                  {
+                    "name": "KAFKA_ADVERTISED_LISTENERS",
+                    "value": "PLAINTEXT://broker:9092"
+                  },
+                  {
+                    "name": "KAFKA_AUTO_CREATE_TOPICS_ENABLE",
+                    "value": "false"
+                  },
+                  {
+                    "name": "KAFKA_CONTROLLER_LISTENER_NAMES",
+                    "value": "CONTROLLER"
+                  },
+                  {
+                    "name": "KAFKA_CONTROLLER_QUORUM_VOTERS",
+                    "value": "1@broker:9093"
+                  },
+                  {
+                    "name": "KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS",
+                    "value": "100"
+                  },
+                  {
+                    "name": "KAFKA_HEAP_OPTS",
+                    "value": "-Xms128m -Xmx384m"
+                  },
+                  {
+                    "name": "KAFKA_INTER_BROKER_LISTENER_NAME",
+                    "value": "PLAINTEXT"
+                  },
+                  {
+                    "name": "KAFKA_LISTENERS",
+                    "value": "PLAINTEXT://:9092,CONTROLLER://:9093"
+                  },
+                  {
+                    "name": "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP",
+                    "value": "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
+                  },
+                  {
+                    "name": "KAFKA_LOG_DIRS",
+                    "value": "/var/lib/kafka/data/events"
+                  },
+                  {
+                    "name": "KAFKA_NODE_ID",
+                    "value": "1"
+                  },
+                  {
+                    "name": "KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS",
+                    "value": "3"
+                  },
+                  {
+                    "name": "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR",
+                    "value": "1"
+                  },
+                  {
+                    "name": "KAFKA_PROCESS_ROLES",
+                    "value": "broker,controller"
+                  },
+                  {
+                    "name": "KAFKA_TRANSACTION_STATE_LOG_MIN_ISR",
+                    "value": "1"
+                  },
+                  {
+                    "name": "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR",
+                    "value": "1"
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "events",
+                    "mountPath": "/var/lib/kafka/data",
+                    "readOnly": false
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 9092
+                  },
+                  {
+                    "containerPort": 9093
+                  }
+                ],
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 9092
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35,
+            "volumes": [
+              {
+                "name": "events",
+                "persistentVolumeClaim": {
+                  "claimName": "events"
+                }
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "storage-owner",
+                "image": "postgres:16-alpine",
+                "imagePullPolicy": "Never",
+                "command": [
+                  "sh",
+                  "-ec",
+                  "chown 1000:1000 /store && chmod 750 /store"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "events",
+                    "mountPath": "/store"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "payment",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "payment"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "payment"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "payment",
+                "image": "agri_v11_lab-payment:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "32Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "V7_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_PAYMENT"
+                      }
+                    }
+                  }
+                ],
+                "args": [
+                  "python",
+                  "payment.py"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "payments",
+                    "mountPath": "/app/.local/v7",
+                    "readOnly": false
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8094
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8094
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35,
+            "volumes": [
+              {
+                "name": "payments",
+                "persistentVolumeClaim": {
+                  "claimName": "payments"
+                }
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "storage-owner",
+                "image": "postgres:16-alpine",
+                "imagePullPolicy": "Never",
+                "command": [
+                  "sh",
+                  "-ec",
+                  "chown 10001:10001 /store && chmod 750 /store"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "payments",
+                    "mountPath": "/store"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "api",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "api"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "api"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "api",
+                "image": "agri_v11_lab-api:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "256Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "AGRI_MAILBOX",
+                    "value": "/app/.local/mailbox"
+                  },
+                  {
+                    "name": "AGRI_REDIS_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_REDIS_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "AGRI_REDIS_PORT",
+                    "value": "6379"
+                  },
+                  {
+                    "name": "BUSINESS_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_BUSINESS_KEY"
+                      }
+                    }
+                  },
+                  {
+                    "name": "CONSUMER_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_CONSUMER_KEY"
+                      }
+                    }
+                  },
+                  {
+                    "name": "DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_DB_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "DB_URL",
+                    "value": "jdbc:postgresql://db:5432/agriconnect_v2"
+                  },
+                  {
+                    "name": "DB_USER",
+                    "value": "agri"
+                  },
+                  {
+                    "name": "FARMER_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_FARMER_KEY"
+                      }
+                    }
+                  },
+                  {
+                    "name": "SERVER_ADDRESS",
+                    "value": "0.0.0.0"
+                  },
+                  {
+                    "name": "V61_INVENTORY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_INVENTORY"
+                      }
+                    }
+                  },
+                  {
+                    "name": "V61_ORDERS",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_ORDERS"
+                      }
+                    }
+                  },
+                  {
+                    "name": "WORKER_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_WORKER_KEY"
+                      }
+                    }
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC"
+                  }
+                ],
+                "args": [
+                  "-Xmx256m",
+                  "com.agriconnect.AgriConnect"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "mailbox",
+                    "mountPath": "/app/.local/mailbox",
+                    "readOnly": false
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8080
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/",
+                    "port": 8080
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35,
+            "volumes": [
+              {
+                "name": "mailbox",
+                "persistentVolumeClaim": {
+                  "claimName": "mailbox"
+                }
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "storage-owner",
+                "image": "postgres:16-alpine",
+                "imagePullPolicy": "Never",
+                "command": [
+                  "sh",
+                  "-ec",
+                  "chown 10001:10001 /store && chmod 750 /store"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "mailbox",
+                    "mountPath": "/store"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "orders",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "orders"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "orders"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "orders",
+                "image": "agri_v11_lab-orders:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "96Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_DB_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "DB_URL",
+                    "value": "jdbc:postgresql://db:5432/agriconnect_v2"
+                  },
+                  {
+                    "name": "DB_USER",
+                    "value": "agri"
+                  },
+                  {
+                    "name": "V61_ORDERS",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_ORDERS"
+                      }
+                    }
+                  },
+                  {
+                    "name": "V7_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_PAYMENT"
+                      }
+                    }
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC"
+                  }
+                ],
+                "args": [
+                  "-Xmx80m",
+                  "com.agriconnect.CommandNode",
+                  "ORDERS"
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8093
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8093
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "inventory",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "inventory"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "inventory"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "inventory",
+                "image": "agri_v11_lab-inventory:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "96Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_DB_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "DB_URL",
+                    "value": "jdbc:postgresql://db:5432/agriconnect_v2"
+                  },
+                  {
+                    "name": "DB_USER",
+                    "value": "agri"
+                  },
+                  {
+                    "name": "V61_INVENTORY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_INVENTORY"
+                      }
+                    }
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC"
+                  }
+                ],
+                "args": [
+                  "-Xmx80m",
+                  "com.agriconnect.CommandNode",
+                  "INVENTORY"
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8092
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8092
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "relay",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "relay"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "relay"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "relay",
+                "image": "agri_v11_lab-relay:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "96Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "WORKER_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_WORKER_KEY"
+                      }
+                    }
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC"
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "sh",
+                      "-ec",
+                      "test -f /app/.local/kafka-v4/publisher.lock"
+                    ]
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "consumer",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "consumer"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "consumer"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "consumer",
+                "image": "agri_v11_lab-consumer:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "48Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "args": [
+                  "python",
+                  "kafka-v4/analytics.py"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "deliveries",
+                    "mountPath": "/app/.local/delivery",
+                    "readOnly": false
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "python",
+                      "-c",
+                      "import sqlite3; sqlite3.connect('file:.local/delivery/deliveries.sqlite?mode=ro',uri=True).execute('select kg from monthly limit 1')"
+                    ]
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35,
+            "volumes": [
+              {
+                "name": "deliveries",
+                "persistentVolumeClaim": {
+                  "claimName": "deliveries"
+                }
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "storage-owner",
+                "image": "postgres:16-alpine",
+                "imagePullPolicy": "Never",
+                "command": [
+                  "sh",
+                  "-ec",
+                  "chown 10001:10001 /store && chmod 750 /store"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "deliveries",
+                    "mountPath": "/store"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "analytics",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "analytics"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "analytics"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "analytics",
+                "image": "agri_v11_lab-analytics:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "48Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "V6_INTERNAL",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_INTERNAL"
+                      }
+                    }
+                  }
+                ],
+                "args": [
+                  "python",
+                  "analytics.py"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "deliveries",
+                    "mountPath": "/app/.local/delivery",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "forecast-v8",
+                    "mountPath": "/app/.local/forecast-v8",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "mandi-v81",
+                    "mountPath": "/app/.local/mandi-v81",
+                    "readOnly": true
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8091
+                  }
+                ],
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 8091
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35,
+            "volumes": [
+              {
+                "name": "deliveries",
+                "persistentVolumeClaim": {
+                  "claimName": "deliveries"
+                }
+              },
+              {
+                "name": "forecast-v8",
+                "configMap": {
+                  "name": "forecast-v8"
+                }
+              },
+              {
+                "name": "mandi-v81",
+                "configMap": {
+                  "name": "mandi-v81"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "Deployment",
+      "apiVersion": "apps/v1",
+      "metadata": {
+        "name": "gateway",
+        "namespace": "agri-lab"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "gateway"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "gateway"
+            }
+          },
+          "spec": {
+            "enableServiceLinks": false,
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "name": "gateway",
+                "image": "agri_v11_lab-gateway:latest",
+                "imagePullPolicy": "Never",
+                "resources": {
+                  "requests": {
+                    "memory": "96Mi",
+                    "cpu": "40m"
+                  }
+                },
+                "env": [
+                  {
+                    "name": "V6_INTERNAL",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "lab-keys",
+                        "key": "V11_INTERNAL"
+                      }
+                    }
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC"
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8090
+                  },
+                  {
+                    "containerPort": 8095
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/planner",
+                    "port": 8090
+                  },
+                  "periodSeconds": 6,
+                  "timeoutSeconds": 4,
+                  "failureThreshold": 4
+                }
+              }
+            ],
+            "terminationGracePeriodSeconds": 35
+          }
+        }
+      }
+    }
+  ]
+}

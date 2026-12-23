@@ -1,0 +1,4 @@
+{"state":"Andhra Pradesh","soil":"Light red","season":"Kharif","acres":30,"budget":600000,"water":3000,"priceDrop":20,"yieldDrop":15,"risk":50,"crops":[
+{"name":"Groundnut","kg":800,"rate":65,"cost":29000,"water":150,"buyer":8000,"fit":true},
+{"name":"Bajra (Pearl Millet/Cumbu)","kg":700,"rate":31,"cost":14000,"water":50,"buyer":10500,"fit":true},
+{"name":"Maize","kg":1800,"rate":23,"cost":30000,"water":400,"buyer":18000,"fit":true}]}

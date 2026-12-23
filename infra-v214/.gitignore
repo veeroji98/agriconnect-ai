@@ -1,0 +1,7 @@
+.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+*.plan
+crash*.log
+.env*

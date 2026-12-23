@@ -1,0 +1,28 @@
+name: AgriConnect network preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'infra-v214/**'
+      - '.github/workflows/agri-network.yml'
+  pull_request:
+    paths:
+      - 'infra-v214/**'
+      - '.github/workflows/agri-network.yml'
+permissions:
+  contents: read
+jobs:
+  network-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: '1.12.2'
+          terraform_wrapper: false
+      - name: Validate network with simulated AWS provider
+        run: bash infra-v214/run.sh

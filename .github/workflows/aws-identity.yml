@@ -1,0 +1,36 @@
+name: AgriConnect AWS identity
+run-name: AWS identity ${{ inputs.check_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      check_id:
+        description: Non-secret verification label
+        type: string
+        required: true
+permissions: {}
+jobs:
+  identity:
+    if: github.repository == 'veeroji98/agriconnect-ai' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - name: Exchange the GitHub identity for a 15-minute AWS session
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          aws-region: ap-south-1
+          role-to-assume: arn:aws:iam::${{ vars.AGRI_PROOF_ACCOUNT_ID }}:role/AgriConnectGitHubProof
+          role-session-name: AgriProof-${{ github.run_id }}
+          allowed-account-ids: ${{ vars.AGRI_PROOF_ACCOUNT_ID }}
+          role-duration-seconds: 900
+          mask-aws-account-id: true
+          retry-max-attempts: 3
+      - name: Verify exact account, role and session
+        env:
+          EXPECTED: arn:aws:sts::${{ vars.AGRI_PROOF_ACCOUNT_ID }}:assumed-role/AgriConnectGitHubProof/AgriProof-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          actual=$(aws sts get-caller-identity --query Arn --output text)
+          test "$actual" = "$EXPECTED"
+          echo "PASS AgriConnect main branch assumed the AWS proof role" | tee -a "$GITHUB_STEP_SUMMARY"

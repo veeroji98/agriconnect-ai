@@ -4,6 +4,26 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import publish as p
 class Tests(unittest.TestCase):
+    def test_finding_details(self):
+        result={'imageScanFindings':{'findingSeverityCounts':{'CRITICAL':1,'HIGH':3},
+            'findings':[{'severity':'CRITICAL','name':'CVE-TEST','attributes':[
+                {'key':'package_name','value':'sample'},{'key':'package_version','value':'1.2'}]}]}}
+        with patch('builtins.print') as log:
+            self.assertEqual(p.report('api',result,'CURRENT'),(1,3))
+            log.assert_any_call('CURRENT','api','CRITICAL','CVE-TEST','package=sample','installed=1.2')
+    def test_missing_counts(self):
+        with self.assertRaises(RuntimeError):p.report('api',{},'CURRENT')
+    def test_unexpected_critical(self):
+        with patch('builtins.print'):
+            self.assertEqual(p.report('api',{'imageScanFindings':{'findingSeverityCounts':{},
+                'findings':[{'severity':'CRITICAL'}]}},'CURRENT'),(1,0))
+    def test_baseline(self):
+        self.assertEqual(len(p.PREVIOUS),5)
+        for sha in p.PREVIOUS.values():self.assertRegex(sha,'^[a-f0-9]{64}$')
+        with patch.object(p,'ecr',side_effect=RuntimeError('missing')) as api,patch('builtins.print'):
+            p.previous()
+            self.assertEqual(api.call_count,5)
+            for call in api.call_args_list:self.assertEqual(call.args[0],'describe-image-scan-findings')
     def test_scan(self):
         with patch.object(p,'ecr',return_value={'imageScanStatus':{'status':'UNSUPPORTED_IMAGE'}}):
             with self.assertRaises(RuntimeError):p.scan('a','b')

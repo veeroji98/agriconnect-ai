@@ -9,6 +9,50 @@ def ecr(action,*args,missing=''):
         if missing and '('+missing+')' in p.stderr:return None
         raise RuntimeError(action+' '+p.stderr.strip()[:230])
     return json.loads(p.stdout)
+
+# The previous release is diagnostic only. Never substitute its scan for the current one.
+PREVIOUS = {
+    'api':'74b747053a200ef287b618be1ab74ebda3c56d9fa02b5427baf7101eaf2ef540',
+    'inventory':'776e25228c55c28d98b6991b7cb00c87e2f2c1f44b14a3feff3e63327333c24f',
+    'orders':'60041f729133a2158a6b618380c4ee7bdd13ee6fa48e228797f7b11f8b917ab5',
+    'gateway':'c413875a0dc4f0c05643686218723da0b34768ab1587b81758132287f02b1e38',
+    'relay':'997ce0f3f9cba9ff65e4722a392b9d84e5ee69abf821af07b6d780582c4efb7e'
+}
+
+def field(value):
+    return re.sub(r'[^A-Za-z0-9.+_~:/@-]', '_', str(value or 'unknown'))[:140]
+
+def report(name,result,phase):
+    data=result.get('imageScanFindings') or {}
+    counts=data.get('findingSeverityCounts')
+    require(isinstance(counts,dict),'Missing scan counts for '+name)
+    rows=data.get('findings') or []
+    totals=[]
+    for level in ('CRITICAL','HIGH'):
+        count=counts.get(level,0)
+        require(type(count) is int and count>=0,'Invalid scan count for '+name)
+        matches=[row for row in rows if row.get('severity')==level]
+        totals.append(max(count,len(matches)))
+        for item in matches:
+            attrs={a.get('key'):a.get('value') for a in item.get('attributes',[])}
+            print(phase,name,level,field(item.get('name')),
+                  'package='+field(attrs.get('package_name')),
+                  'installed='+field(attrs.get('package_version')))
+        if count>len(matches):
+            print(phase,name,level,'details returned',len(matches),'of',count)
+    return tuple(totals)
+
+def previous():
+    for service,sha in PREVIOUS.items():
+        name='agriconnect/'+service
+        try:
+            old=ecr('describe-image-scan-findings','--repository-name',name,
+                    '--image-id','imageDigest=sha256:'+sha)
+            require(old.get('imageScanStatus',{}).get('status')=='COMPLETE','Scan unavailable')
+            print('BASELINE',name,'critical/high',report(name,old,'BASELINE'))
+        except (RuntimeError,sp.TimeoutExpired):
+            print('BASELINE',name,'prior scan unavailable')
+
 def scan(name,digest):
     fields=['--repository-name',name,'--image-id','imageDigest='+digest]
     requested=False
@@ -21,8 +65,7 @@ def scan(name,digest):
         else:
             status=r['imageScanStatus']['status']
             if status=='COMPLETE':
-                counts=r['imageScanFindings'].get('findingSeverityCounts',{})
-                return counts.get('CRITICAL',0),counts.get('HIGH',0)
+                return report(name,r,'CURRENT')
             if status not in ('IN_PROGRESS','PENDING'):raise RuntimeError('Review ECR scan status '+status)
         time.sleep(5)
     raise RuntimeError('Scan incomplete. Review ECR before deployment.')
@@ -36,6 +79,7 @@ def publish():
     names=['agriconnect/'+n for n in SERVICES]
     repos=ecr('describe-repositories','--repository-names',*names)['repositories']
     require({r['repositoryName'] for r in repos}==set(names) and all(r['imageTagMutability']=='IMMUTABLE' and r['repositoryUri']==host+'/'+r['repositoryName'] for r in repos),'Check private registry and tag settings')
+    previous()
     images={}
     with tempfile.TemporaryDirectory() as d:
         docker=['docker','--config',d]

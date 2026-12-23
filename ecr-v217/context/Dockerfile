@@ -7,7 +7,12 @@ RUN javac -d backend/target/classes Probe.java
 COPY resilience/ resilience/
 RUN mkdir checks && javac -proc:none -cp "backend/target/classes:lib/*" -d checks resilience/*.java && for name in CircuitTest RetryTest LaneTest; do java -cp "checks:backend/target/classes:lib/*" com.agriconnect.$name || exit 1; done
 
-FROM eclipse-temurin:21-jre AS backend
+FROM amazonlinux:2023 AS javaruntime
+RUN dnf -y --refresh upgrade && \
+    dnf -y --setopt=install_weak_deps=False install java-21-amazon-corretto-headless && \
+    dnf clean all && rm -rf /var/cache/dnf && java -version
+
+FROM javaruntime AS backend
 WORKDIR /app
 COPY --chown=10001:10001 --from=compile /build/backend/target/classes/ classes/
 COPY --chown=10001:10001 --from=compile /build/lib/ lib/
@@ -21,7 +26,7 @@ COPY relay-pom.xml pom.xml
 RUN mvn -B -ntp dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=/build/lib
 COPY relay/OrderRelay.java .
 RUN javac -cp 'lib/*' OrderRelay.java
-FROM eclipse-temurin:21-jre AS relay
+FROM javaruntime AS relay
 WORKDIR /app
 COPY --chown=10001:10001 --from=relaybuild /build/lib/ lib/
 COPY --chown=10001:10001 --from=relaybuild /build/OrderRelay*.class ./
@@ -33,7 +38,7 @@ FROM eclipse-temurin:21-jdk AS gatewaybuild
 WORKDIR /build
 COPY gateway/ .
 RUN javac Gateway.java && rm Gateway.java
-FROM eclipse-temurin:21-jre AS gateway
+FROM javaruntime AS gateway
 WORKDIR /app
 COPY --chown=10001:10001 --from=gatewaybuild /build/ .
 USER 10001:10001
@@ -50,6 +55,8 @@ FROM backend AS orders
 CMD ["-Xmx128m","com.agriconnect.CommandNode","ORDERS"]
 
 FROM python:3.12-slim-bookworm AS pybase
+RUN apt-get -o APT::Update::Error-Mode=any update && \
+    DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN mkdir -p .local/v7 .local/delivery && chown -R 10001:10001 .local

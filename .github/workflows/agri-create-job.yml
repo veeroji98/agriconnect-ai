@@ -1,0 +1,41 @@
+name: AgriConnect Mumbai first deployment
+on:
+  workflow_call:
+    inputs:
+      approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  network:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'veeroji98/agriconnect-ai' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: '1.12.2'
+          terraform_wrapper: false
+      - name: Check reviewed files and deployment controls
+        run: bash deploy-v216/run.sh test
+      - name: Assume temporary creation role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          aws-region: ap-south-1
+          role-to-assume: arn:aws:iam::${{ vars.AGRI_PROOF_ACCOUNT_ID }}:role/AgriConnectNetworkCreate
+          role-session-name: AgriCreate-${{ github.run_id }}
+          role-duration-seconds: 900
+          allowed-account-ids: ${{ vars.AGRI_PROOF_ACCOUNT_ID }}
+          mask-aws-account-id: true
+          retry-max-attempts: 3
+      - name: Plan and enforce first-deployment approval
+        env:
+          ACCOUNT: ${{ vars.AGRI_PROOF_ACCOUNT_ID }}
+          APPROVAL: ${{ inputs.approval }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash deploy-v216/network.sh

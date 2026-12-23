@@ -1,0 +1,21 @@
+name: AgriConnect controlled network
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: 'Use PREVIEW or the exact CREATE token from a successful preview'
+        required: true
+        default: PREVIEW
+        type: string
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: agri-mumbai-network
+  cancel-in-progress: false
+jobs:
+  network:
+    if: github.repository == 'veeroji98/agriconnect-ai' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/agri-create-job.yml
+    with:
+      approval: ${{ inputs.approval }}

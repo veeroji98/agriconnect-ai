@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandi prices · AgriConnect AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#143b32;font:15px/1.5 system-ui}nav,main{width:min(1100px,92%);margin:auto}nav,.flex{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}nav{padding:20px 0;border-bottom:1px solid #d6ded3}nav b{font-size:20px}a{color:inherit}h1{font:clamp(36px,5vw,52px) Georgia;margin:26px 0 5px}h2{font-size:19px;margin:0 0 6px}p,small,label{color:#52675e}small,label{font-size:13px}p{margin:5px 0}.filters,.hero,.grid{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:16px;margin:18px 0}select,input{border:1px solid #c7d3cc;border-radius:9px;background:white;color:#143b32;display:block;width:100%;min-width:0;font:600 15px system-ui;padding:10px;margin-top:5px}label{min-width:0}.hero,section{background:white;padding:21px;border:1px solid #dae1d8;border-radius:18px;min-width:0}.hero{background:#103f34;color:white;grid-template-columns:1.5fr 1fr 1fr;align-items:center}.hero small{color:#d4e5cf}.hero strong{font-size:clamp(23px,3vw,35px);display:block}.grid{grid-template-columns:1.6fr 1fr}.tag{font-size:13px;color:#774613;background:#f9e8be;border-radius:16px;padding:6px 12px}#plot{height:152px;display:flex;gap:4px;align-items:end;border-bottom:1px solid #d9dfd7;margin-top:10px}#plot button{flex:1;border:0;min-width:0;background:#358565;border-radius:4px 4px 0 0;padding:0;cursor:pointer}#plot button:hover,#plot button:focus{background:#d78e28}#plot button.blank{height:4px;background:#d9dfd7}#pick{font-size:14px;margin-top:13px}#forecast{font-size:27px;font-weight:700;margin:8px 0;color:#143b32}.small{font-size:13px}table{width:100%;border-collapse:collapse}td,th{padding:9px 5px;border-bottom:1px solid #e3e7df;text-align:left;font-size:14px}td:last-child,th:last-child{text-align:right}tr.selected{background:#eff6eb}#calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}footer{margin:12px 0 28px;color:#50675e;font-size:13px}#value{font-size:25px;display:block;margin-top:12px}details{margin-top:10px}summary{cursor:pointer}#comparison{max-height:280px;overflow:auto}#caption{font-size:13px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.filters,.hero{grid-template-columns:1fr 1fr;gap:10px}.filters label:last-child,.hero div:first-child{grid-column:span 2}nav{padding:12px 0}section,.hero{padding:15px}td,th{font-size:12px;padding:8px 3px}#plot{gap:2px}.flex{gap:8px}body{font-size:14px}}
+</style>
+<nav><b>AgriConnect AI</b><div class="flex"><a href="/">Marketplace</a><a href="/forecast">Crop forecasts</a><a href="/insights">Deliveries</a></div></nav>
+<main><h1>Mandi prices</h1><div class="flex"><p id="status" role="status">Reading price history…</p><span class="tag">Historical records · No live quotes</span></div>
+<div id="content" hidden>
+<div class="filters"><label>State<select id="state"></select></label><label>Commodity<select id="crop"></select></label><label>Market · variety · grade<select id="market"></select></label></div>
+<div class="hero"><div><small id="date"></small><strong id="price"></strong><small id="location"></small></div><div><small>Equivalent per kg</small><strong id="kg"></strong></div><div><small>Daily range per quintal</small><strong id="range"></strong></div></div>
+<div class="grid"><section><h2>Weekly price history</h2><small>Median of reported daily modal prices · ₹ per quintal</small>
+<div id="plot"></div><div class="flex"><small id="from"></small><small id="to"></small></div><p id="pick" aria-live="polite"></p><small>Choose a bar to inspect a week. Grey marks indicate fewer than two daily quotes.</small></section>
+<section><h2>One-week price estimate</h2><div id="dates"></div><p id="forecast"></p><p id="score"></p><details id="details"><summary>Compare model errors</summary><table><thead><tr><th>Method</th><th>Validation</th><th>Test</th></tr></thead><tbody id="tests"></tbody></table><small id="n"></small></details></section></div>
+<div class="grid"><section><h2>Compare markets</h2><p id="caption"></p><div id="comparison"><table><thead><tr><th>Market</th><th>Variety · grade</th><th>₹/kg</th></tr></thead><tbody id="rows"></tbody></table></div><p class="small" id="none"></p></section>
+<section><h2>Sale proceeds calculator</h2><p class="small">Uses the selected market’s last daily modal price.</p>
+<div id="calc"><label>Weight, kg<input id="weight" type="number" min="0" value="100"></label><label>Total costs, ₹<input id="cost" type="number" min="0" value="0"></label></div>
+<b id="value"></b><small>Gross sale less the costs you enter. Include transport, handling and fees. Actual sale prices vary.</small></section></div>
+<footer>Source · AGMARKNET via a historical data compilation and any local CSV imports. 1 quintal = 100 kg. These price reports do not measure demand or arrival volumes.</footer>
+</div></main>
+<script>
+const $=id=>document.getElementById(id),money=v=>'₹'+v.toLocaleString('en-IN',{maximumFractionDigits:2}),day=s=>new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+let rows,r,visible
+function choose(id,items,pref){const sel=$(id);sel.replaceChildren();for(const v of [...new Set(items)].sort())sel.add(new Option(v,v));if(items.includes(pref))sel.value=pref}
+const named=x=>x.market+' · '+x.variety+' · '+x.grade+' ('+x.district+')'
+function state(){choose('crop',rows.filter(x=>x.state===$('state').value).map(x=>x.crop),$('crop').value||'Tomato');crop()}
+function crop(){visible=rows.filter(x=>x.state===$('state').value&&x.crop===$('crop').value);const pref=visible.find(x=>x.market==='Punganur')||visible.find(x=>x.result)||visible[0];choose('market',visible.map(named),named(pref));render()}
+function calculate(){
+ const k=$('weight').valueAsNumber,c=$('cost').valueAsNumber
+ $('value').textContent=Number.isFinite(k+c)&&k>0&&c>=0?money(k*r.price/100-c):'Check weight and costs'
+}
+function row(id,vals,pick=false){const tr=$(id).insertRow();if(pick)tr.className='selected';vals.forEach(v=>tr.insertCell().textContent=v)}
+function render(){
+ r=visible.find(x=>named(x)===$('market').value)
+ $('date').textContent='Last reported modal price · '+day(r.last)
+ $('price').textContent=money(r.price)+' / quintal'
+ $('location').textContent=r.district+' · '+r.days+' reporting days'
+ $('kg').textContent=money(r.price/100);$('range').textContent=money(r.low)+' – '+money(r.high)
+ const w=r.weeks.slice(-26),max=Math.max(1,...w.map(x=>x[1]||0))
+ $('plot').replaceChildren()
+ for(const [d,v,n] of w){
+ const el=document.createElement('button'),text='Week ending '+day(d)+' · '+(v===null?'Insufficient data':money(v)+'/q')+' · '+n+' quotes'
+ el.title=text;el.setAttribute('aria-label',text)
+ if(v===null)el.className='blank';else el.style.height=(95*v/max)+'%'
+ el.onclick=el.onfocus=()=>{$('pick').textContent=text};$('plot').append(el)
+ }
+ $('from').textContent=w.length?day(w[0][0]):'';$('to').textContent=w.length?day(w.at(-1)[0]):''
+ $('pick').textContent=$('plot').lastChild?.title||'No completed week yet'
+ const f=r.result
+ $('details').hidden=!f;$('tests').replaceChildren()
+ $('dates').textContent=f?day(f.start)+' – '+day(f.end):'Insufficient weekly coverage'
+ $('forecast').textContent=f?money(f.price/100)+' / kg':'Estimate withheld'
+ $('score').textContent=f?f.model+' · Test MAE '+money(f.test[f.model]/100)+'/kg. Uses records through '+day(w.at(-1)[0])+'.':'Needs a usable final week and at least 12 comparable one-week tests. Missing weeks stay empty.'
+ if(f){
+ for(const m of Object.keys(f.test))row('tests',[m,money(f.validation[m]/100),money(f.test[m]/100)],m===f.model)
+ $('n').textContent='Average absolute error per kg. Selection used '+f.n+' earlier weeks. The last four eligible weeks were reserved for testing.'
+ }
+ $('rows').replaceChildren()
+ const week=[...w].reverse().find(t=>t[1]!==null)
+ const peers=week?rows.filter(x=>x.crop===r.crop&&x.grade===r.grade&&x.variety===r.variety).map(x=>[x,x.weeks.find(t=>t[0]===week[0])?.[1]]).filter(p=>p[1]!=null).sort((a,b)=>b[1]-a[1]):[]
+ $('caption').textContent=week?r.crop+' · Same variety and grade, week ending '+day(week[0]):'No eligible week'
+ for(const [x,p] of peers)row('rows',[x.market+' • '+x.state,x.variety+' · '+x.grade,money(p/100)],x===r)
+ $('none').textContent=peers.length<2?'No second market with matching records for this week.':'Weekly medians from covered markets only. Selling conditions and costs can differ.'
+ calculate()
+}
+$('state').onchange=state;$('crop').onchange=crop;$('market').onchange=render;$('weight').oninput=$('cost').oninput=calculate
+async function boot(){
+ const token=sessionStorage.getItem('agri.v2.session')
+ if(!token)throw Error('Sign in at Marketplace, then open Mandi prices in this tab.')
+ const res=await fetch('/api/mandi',{headers:{Authorization:'Bearer '+token}})
+ if(!res.ok)throw Error(res.status===401?'Return to Marketplace to refresh your session.':'Mandi data unavailable. Check the V8.1 launcher.')
+ const data=await res.json();rows=data.rows
+ $('status').textContent=data.records.toLocaleString('en-IN')+' daily observations · Archive and imports through '+day(data.through)
+ choose('state',rows.map(x=>x.state),'Andhra Pradesh');state();$('content').hidden=false
+}
+boot().catch(e=>{$('status').textContent=e.message})
+</script></html>

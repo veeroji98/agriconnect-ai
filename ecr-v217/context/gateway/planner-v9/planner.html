@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crop planner | AgriConnect AI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1190px;padding:0 24px 46px;color:#133e32;background:#f7f7ef;font:15px/1.5 system-ui}nav,header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:19px 0;border-bottom:1px solid #ccd8cc}a{color:inherit;margin-right:14px}h1,h2{font:normal 44px Georgia;margin:14px 0 6px}h2{font-size:26px}p{margin:6px 0 12px}small,label{display:block;font-size:13px;color:#446459}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cbd6ca;border-radius:8px;padding:9px;width:100%;min-width:0}button{width:auto;cursor:pointer;font-weight:650}button.primary{background:#0d503d;color:white;padding:11px 23px}button:hover{box-shadow:0 0 0 2px #76ad8b}header{margin:14px 0}.badge{background:#ffe9bd;border-radius:20px;padding:6px 14px;font-size:13px;color:#74400a}.panel,article{padding:18px;background:white;border-radius:15px;border:1px solid #dde4d8;margin-top:12px}.hero{background:#103f33;color:white;padding:22px;border-radius:16px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hero .grid{grid-template-columns:repeat(4,1fr)}.hero b{font-size:24px;display:block}.hero small{color:#c7e3d9}.bar{display:flex;overflow:hidden;border-radius:7px;background:#50766b;height:20px;margin:20px 0 10px}.key{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}i{display:inline-block;border-radius:50%;height:10px;width:10px;margin-right:6px}.warn,#msg{color:#974318;font-weight:600}article{min-width:0;overflow-wrap:anywhere}article strong{font-size:20px}article .grid{grid-template-columns:1fr 1fr}input[type=checkbox]{width:auto}summary{cursor:pointer;font-weight:600}hr{border:0;border-top:1px solid #dde4d8;margin:14px 0}.fit{margin:12px 0}.num{font-size:16px;font-weight:650}#out{margin-top:16px}[hidden]{display:none!important} @media(max-width:760px){body{padding:0 12px 30px}.grid{grid-template-columns:1fr}.hero .grid,.panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero b{font-size:18px}h1{font-size:36px}.key{gap:10px}nav a{font-size:13px}}@media print{nav,button,#msg{display:none}article,.hero{break-inside:avoid}.hero,.hero small{color:#123;background:white}}
+</style>
+<nav><b>AgriConnect AI</b><div><a href="/">Marketplace</a><a href="/forecast">Forecasts</a><a href="/mandi">Mandi prices</a></div></nav>
+<header><div><h1>Crop planner</h1>Compare one season of crops under land, budget and water limits.</div><span class="badge">Simulation · illustrative inputs</span></header>
+<form id="farm"><div class="panel"><div class="line"><b>Farm scenario</b><button type="button" id="reset">Reset Vagemadugu demo</button></div>
+<p><small>Use only usable irrigation water. This tool does not assess groundwater salinity, rainfall or agronomic suitability. All example yields, buyer volumes, costs and fit checks are hypothetical.</small></p>
+<div id="fields" class="grid"></div></div>
+<h2>Crop assumptions</h2><small>Enter figures per acre except total buyer quantity. Confirm soil and season fit separately for each crop. Changing a crop clears its inputs.</small>
+<div class="grid" id="options"></div>
+<div class="line" style="margin-top:16px"><button class="primary">Calculate allocation</button><button type="button" id="print" hidden>Print scenario</button></div></form>
+<p id="msg" role="status"></p><div id="out" hidden></div>
+<script>
+const demo={"state":"Andhra Pradesh","soil":"Light red","season":"Kharif","acres":30,"budget":600000,"water":3000,"priceDrop":20,"yieldDrop":15,"risk":50,"crops":[
+{"name":"Groundnut","kg":800,"rate":65,"cost":29000,"water":150,"buyer":8000,"fit":true},
+{"name":"Bajra (Pearl Millet/Cumbu)","kg":700,"rate":31,"cost":14000,"water":50,"buyer":10500,"fit":true},
+{"name":"Maize","kg":1800,"rate":23,"cost":30000,"water":400,"buyer":18000,"fit":true}]}
+,names=["Groundnut", "Bajra (Pearl Millet/Cumbu)", "Jowar (Sorghum)", "Maize", "Tomato", "Onion", "Banana", "Mango", "Grapes", "Rice", "Wheat", "Potato", "Green Gram (Moong)(Whole)", "Ragi (Finger Millet)", "Lemon", "Foxtail Millet (Navane)"],$=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-IN',{maximumFractionDigits:2}),rs=n=>'₹'+fmt(n)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const colors=['#9bd895','#f4c46d','#83c2df','#50766b']
+function field(id,label,val,max,min=0){return '<label>'+label+'<input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"></label>'}
+function select(id,label,val,list){return '<label>'+label+'<select id="'+id+'">'+list.map(x=>'<option '+(val===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}
+function init(){
+ $('fields').innerHTML=select('state','State',demo.state,['Andhra Pradesh','Karnataka','Tamil Nadu','Telangana'])+select('soil','Soil',demo.soil,['Light red','Black','Alluvial','Other'])+select('season','Season',demo.season,['Kharif','Rabi','Summer'])+
+ field('acres','Whole acres',30,60,1)+field('budget','Season budget (₹)',600000,1e8)+field('water','Usable irrigation (m³)',3000,1e7)+field('priceDrop','Price decline (%)',20,100)+field('yieldDrop','Yield decline (%)',15,100)+field('risk','Weight on downside (%)',50,100)
+ $('options').innerHTML=demo.crops.map((r,i)=>'<article>'+select('name'+i,'Crop '+(i+1),r.name,names)+'<div class="grid" style="margin-top:10px">'+field('kg'+i,'Yield (kg/ac)',r.kg,1e5,1)+field('rate'+i,'Sale price (₹/kg)',r.rate,1e4,1)+field('cost'+i,'Cost (₹/ac)',r.cost,1e7,1)+field('water'+i,'Water (m³/ac)',r.water,1e5)+field('buyer'+i,'Buyer total (kg)',r.buyer,1e8)+'</div><label class="fit"><input id="fit'+i+'" type="checkbox" checked> Assume fit for soil and season</label></article>').join('')
+}
+let rev=0
+function dirty(){rev++;$('out').hidden=$('print').hidden=true;$('msg').textContent='Recalculate to update the allocation.'}
+$('farm').oninput=dirty
+$('farm').onchange=e=>{
+ if(['soil','season','state'].includes(e.target.id)) for(let i=0;i<3;i++)$('fit'+i).checked=false
+ if(e.target.id.startsWith('name')){
+ let i=e.target.id.slice(-1);$('fit'+i).checked=false;for(const k of ['kg','rate','cost','water','buyer'])$(k+i).value=''
+ }
+}
+function read(){let d={};for(let k of Object.keys(demo))if(k!=='crops')d[k]=$(k).type==='number'?Number($(k).value):$(k).value
+ d.crops=demo.crops.map((c,i)=>Object.fromEntries(Object.keys(c).map(k=>[k,k==='fit'?$(k+i).checked:k==='name'?$(k+i).value:Number($(k+i).value)])));return d}
+function evidence(r){
+ let q=r.quote,n=r.national[0]
+ return '<hr><b>Market context</b><small>'+(q?esc(q.market)+' · '+esc(q.variety)+' · '+esc(q.grade)+'<br>'+rs(q.price)+'/kg · '+esc(q.date)+(q.age>7?' · Historical':''):'No state quote available')+'</small><p></p><small>'+(n?esc(n.year)+' projected Indian domestic supply for '+esc(n.group)+'<br><b>'+fmt(n.supply)+' thousand tonnes</b><br>'+esc(n.model)+' · data through '+esc(n.cutoff)+' · test MAE '+fmt(n.mae)+' thousand tonnes':'No matching national supply series')+'</small>'
+}
+function render(d,z){
+ const rows=z.rows.concat({name:'Unallocated',acres:z.unused})
+ let hero='<div class="hero"><div class="grid">'+[['Allocated',d.acres-z.unused+' / '+d.acres+' ac'],['Expected margin',rs(z.margin)],['Downside margin',rs(z.stress)],['Irrigation used',fmt(z.water)+' m³']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div class="bar">'+rows.map((r,i)=>'<div style="background:'+colors[i]+';width:'+100*r.acres/d.acres+'%"></div>').join('')+'</div><div class="key">'+rows.map((r,i)=>'<span><i style="background:'+colors[i]+'"></i>'+esc(r.name)+' · '+r.acres+' ac</span>').join('')+'</div><hr><small>Spend '+rs(z.cost)+' of '+rs(d.budget)+' · Water remaining '+fmt(d.water-z.water)+' m³ · Weighted margin '+rs(z.weighted)+'</small></div>'
+ $('out').innerHTML='<h2>Scenario results</h2>'+hero+'<div class="grid">'+z.rows.map(r=>'<article><strong>'+esc(r.name)+'</strong><p class="num">'+r.acres+' acres · '+fmt(r.output)+' kg</p><small>Margin per acre '+rs(r.base)+'<br>Downside per acre '+rs(r.stress)+'<br>Break-even '+rs(r.breakEven)+'/kg at base yield<br>Individual cap '+r.limit+' acres</small><p class="warn">'+esc(r.issues.join(' · ')||(r.stress<0?'Loss in downside scenario':''))+'</p>'+evidence(r)+'</article>').join('')+'</div><div class="panel"><b>How the planner chooses</b><p>It compares all whole-acre mixes and maximizes the weighted margin after costs. The downside scenario reduces both yield and price. Total output cannot exceed the buyer quantity you entered. Land may remain unused.</p><small>National projections and a recent state quote are context only. They do not estimate local orders or your harvest price. This scenario is not a planting recommendation. Inputs are not saved.</small></div>'
+ $('out').hidden=$('print').hidden=false
+}
+async function calc(e){
+ e?.preventDefault();let id=++rev
+ $('out').hidden=$('print').hidden=true
+ try{
+ let token=sessionStorage.getItem('agri.v2.session')
+ if(!token)throw Error('Sign in at Marketplace and return in the same tab.')
+ const d=read();if(new Set(d.crops.map(r=>r.name)).size!==3)throw Error('Choose three different crops.')
+ $('msg').textContent='Comparing acreage combinations…'
+ let res=await fetch('/api/plan',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(d)})
+ if(!res.ok)throw Error(res.status===401?'Sign in again at Marketplace.':'Check your inputs and V9 services.')
+ let data=await res.json();if(id!==rev)return
+ $('msg').textContent='';render(d,data);if(e)$('out').scrollIntoView({behavior:'smooth'})
+ }catch(err){if(id===rev)$('msg').textContent=err.message}
+}
+$('farm').onsubmit=calc;$('reset').onclick=()=>{init();calc()};$('print').onclick=()=>window.print()
+init();calc()
+</script></html>

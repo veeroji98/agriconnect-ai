@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crop forecasts · AgriConnect</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#143c32;font:15px/1.5 system-ui}nav,main{width:min(1100px,92%);margin:auto}nav,.spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:20px 0;border-bottom:1px solid #d9ded4}a{color:inherit}nav strong{font-size:20px}nav div{display:flex;gap:20px}h1{font:clamp(36px,5vw,54px) Georgia;margin:26px 0 4px}h2{font-size:19px;margin:0}p{margin:6px 0;color:#4f655d}#filters,.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}label,small{font-size:13px;color:#4f655d}select,button{font:inherit;background:#fff;color:inherit;border:1px solid #c5d3cb;border-radius:9px;padding:11px;cursor:pointer}select{width:100%;margin-top:5px;font-size:15px;font-weight:600;color:#153d31}section,.numbers{border-radius:18px;background:#fff;border:1px solid #d9e0d9;padding:20px;margin-bottom:16px}.numbers{background:#103e32;color:#fff;padding:24px}.numbers b{font-size:clamp(21px,3vw,32px);display:block;letter-spacing:-.03em}.numbers small{color:#c6ded2}#tag{background:#e2ebda;color:#275d32;padding:6px 12px;border-radius:18px;font-weight:600;font-size:13px}#tag.sample{background:#ffebc2;color:#854805}#chart svg{display:block;width:100%}#chart{margin:12px 0}#key{display:flex;gap:20px;color:#51675e;font-size:13px}#key b{color:#087456}#key em{color:#9c5406;font-style:normal}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 6px;border-bottom:1px solid #e4eae3;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#52675e}tr.pick{background:#edf5ea;font-weight:650}details{padding-top:14px}summary{cursor:pointer;font-weight:600}footer{margin:10px 0 36px;font-size:13px;color:#4f655d}#hint{padding:0 0 3px}button{font-size:13px} [hidden]{display:none!important}
+@media(max-width:680px){#filters,.numbers{grid-template-columns:1fr 1fr;gap:10px}#filters label:first-child,.numbers div:first-child{grid-column:span 2}.numbers,section{padding:15px}main{font-size:14px}td,th{padding:8px 3px}select{font-size:14px}nav{padding:14px 0}#filters{margin:10px 0}}
+</style>
+<nav><strong>AgriConnect AI</strong><div><a href="/">Marketplace</a><a href="/insights">Delivery insights</a></div><a href="/mandi">Mandi prices</a></nav>
+<main><h1>Crop forecasts</h1><p id="status" role="status">Reading the model results…</p>
+<div id="panel" hidden>
+<div id="filters"><label>Data and frequency<select id="source"></select></label><label>Crop group<select id="crop"></select></label><label>Measure<select id="measure"></select></label></div>
+<div class="spread"><span id="tag"></span><small id="unit"></small></div><p id="hint"></p>
+<div class="numbers"><div><small id="target"></small><b id="estimate"></b></div><div><small id="last"></small><b id="actual"></b></div><div><small>Change from last record</small><b id="delta"></b></div></div>
+<section><div class="spread"><h2 id="title"></h2><div id="key"><b>━━ History</b><em>┄┄ Forecast</em></div></div>
+<div id="chart"></div><div class="spread"><label>Forecast period <select id="period"></select></label><button id="export">Save forecast CSV</button></div>
+<details><summary>View all projections</summary><table><thead><tr><th>Period</th><th>Forecast</th></tr></thead><tbody id="future"></tbody></table></details></section>
+<section><h2>How accurate was the model?</h2><p id="explain"></p>
+<table><thead><tr><th>Model</th><th>Validation MAE</th><th>Test MAE</th></tr></thead><tbody id="scores"></tbody></table>
+<p id="compare"></p><small id="method"></small></section>
+<footer id="foot"></footer></div></main>
+<script>
+const $=id=>document.getElementById(id), num=n=>n.toLocaleString('en-IN',{maximumFractionDigits:2})
+let data,r
+function choices(id,arr,want){const s=$(id);s.replaceChildren();for(const item of new Set(arr))s.add(new Option(item,item));if([...s.options].some(x=>x.value===want))s.value=want}
+const label=x=>x.source+' · '+x.frequency
+function filter(){const rows=data.filter(x=>label(x)===$('source').value);choices('crop',rows.map(x=>x.crop),rows[0].frequency==='Annual'?'Millet and products':'Foxtail millet');choices('measure',rows.map(x=>x.metric),rows[0].frequency==='Annual'?'Production':'Buyer demand');select()}
+function tr(parent,vals,pick=false){const row=$(parent).insertRow();if(pick)row.className='pick';for(const v of vals)row.insertCell().textContent=v}
+function select(){
+ r=data.find(x=>label(x)===$('source').value&&x.crop===$('crop').value&&x.metric===$('measure').value)
+ const annual=r.frequency==='Annual',sample=r.source==='Synthetic demo',last=r.labels.at(-1)
+ $('tag').textContent=annual?'India · National aggregates':sample?'Simulated data · Interview demo':'Imported market observations'
+ $('tag').className=sample?'sample':''
+ $('unit').textContent='Unit · '+r.unit
+ $('hint').textContent=annual?({Production:'National output for the whole crop group. This cannot predict prices or profit for a specific farm.','Domestic supply':'National availability across all uses, including food, processing, animal feed and losses.','Food availability':'Food available for human consumption. Buyer orders and unmet demand are measured separately.'}[r.metric]+' Source records end in '+last+'. All later points are estimates.'):sample?'Generated buyer requests and offers for testing. These figures do not describe live trading.':'Your imported quantities are aggregated by period. Check the last observation date before planning.'
+ $('title').textContent=r.crop+' · '+r.metric
+ $('last').textContent='Last record · '+last
+ $('actual').textContent=num(r.values.at(-1))
+ choices('period',r.future,annual?r.future.at(-1):r.future[0])
+ $('future').replaceChildren();r.future.forEach((p,i)=>tr('future',[p,num(r.forecast[i])]))
+ $('scores').replaceChildren()
+ for(const name of Object.keys(r.test))tr('scores',[name+(name===r.model?' ✓':''),num(r.validation[name]),num(r.test[name])],name===r.model)
+ $('explain').textContent='The lowest average error across '+r.folds+' earlier time windows selected '+r.model+'. The final '+r.testN+' periods ('+r.labels.at(-r.testN)+' – '+last+') were held out for testing.'
+ const d=r.test[r.model]-r.test['Last value']
+ $('compare').textContent=d===0?'The selected forecast matched the last-value baseline in this test.':'Test error was '+num(Math.abs(d))+' '+r.unit+(d<0?' lower':' higher')+' than repeating the last observation.'
+ $('method').textContent='MAE is the average absolute error in '+r.unit+'. Lower is better. A short test is limited evidence. Forecasts use all available records after testing.'
+ $('foot').textContent=annual?'Source · FAO, FAOSTAT Food Balances. India subset, CC BY 4.0. Last record flag · '+({I:'imputed',E:'estimated',A:'official',X:'external'}[r.flags.at(-1)]||r.flags.at(-1))+'. Projections by AgriConnect.':'These forecasts use the selected data source only. The delivery dashboard uses a separate Kafka event history.'
+ update()
+}
+function update(){
+ const k=$('period').selectedIndex,f=r.forecast[k],v=r.values.at(-1)
+ $('target').textContent='Forecast · '+r.future[k]
+ $('estimate').textContent=num(f)
+ $('delta').textContent=v?((f>v?'+':'')+num(100*(f/v-1))+'%'):'No base value'
+ chart()
+}
+function chart(){
+ if(!r)return
+ const W=Math.max(255,$('chart').clientWidth),H=235,a=r.values.slice(-Math.min(r.values.length,40)),b=a.concat(r.forecast),labels=r.labels.slice(-a.length).concat(r.future),m=a.length-1
+ const hi=Math.max(...b,1)*1.05,lo=Math.min(...b)*.92
+ const X=i=>66+(W-80)*i/(b.length-1),Y=v=>12+185*(hi-v)/(hi-lo)
+ let s='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="History and forecast. Values in the tables below." viewBox="0 0 '+W+' '+H+'" font-family="system-ui" font-size="11" fill="#496458">'
+ s+='<rect x="'+X(m)+'" y="7" width="'+(W-X(m))+'" height="196" fill="#ffF6E5"/>'
+ for(let j=0;j<=4;j++){const v=lo+(hi-lo)*j/4;s+='<path stroke="#dfe8e1" d="M66 '+Y(v)+'H'+W+'"/><text text-anchor="end" x="60" y="'+(Y(v)+4)+'">'+v.toLocaleString('en',{maximumSignificantDigits:4,notation:'compact'})+'</text>'}
+ function line(first,last,c,dash){let points='';for(let i=first;i<=last;i++)points+=X(i)+','+Y(b[i])+' ';s+='<polyline points="'+points+'" fill="none" stroke="'+c+'" stroke-width="2.7" stroke-dasharray="'+dash+'"/>'}
+ line(0,m,'#087456','none');line(m,b.length-1,'#b9600a','6 4')
+ const k=m+1+$('period').selectedIndex
+ b.forEach((v,i)=>{s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(k===i?5:2.6)+'" fill="'+(i<=m?'#087456':'#b9600a')+'"><title>'+labels[i]+' · '+num(v)+'</title></circle>'})
+ const ix=W<550?[0,b.length-1]:[0,Math.floor(m/2),m,b.length-1]
+ for(const i of ix)s+='<text text-anchor="'+(i===0?'start':i===b.length-1?'end':'middle')+'" x="'+X(i)+'" y="221">'+labels[i]+'</text>'
+ $('chart').innerHTML=s+'</svg>'
+}
+$('export').onclick=()=>{
+ const safe=v=>'"'+String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'
+ const csv=['Source,Frequency,Crop,Measure,Unit,Period,Forecast,Model',...r.future.map((p,i)=>[r.source,r.frequency,r.crop,r.metric,r.unit,p,r.forecast[i],r.model].map(safe).join(','))].join('\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='AgriConnect_forecast.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('source').onchange=filter;$('crop').onchange=$('measure').onchange=select;$('period').onchange=update;window.addEventListener('resize',chart)
+async function boot(){
+ const token=sessionStorage.getItem('agri.v2.session')
+ if(!token)throw Error('Sign in at Marketplace and use the Crop forecasts link in the same tab.')
+ const res=await fetch('/api/forecast',{headers:{Authorization:'Bearer '+token}})
+ if(!res.ok)throw Error(res.status===401?'Return to Marketplace to refresh your session.':'Forecast service unavailable. Verify the V8 launcher.')
+ const report=await res.json();data=report.rows
+ $('status').textContent='Model run · '+new Date(report.trained).toLocaleString('en-IN')
+ choices('source',data.map(label),'FAOSTAT India · Annual');$('panel').hidden=false;filter()
+}
+boot().catch(e=>{$('status').textContent=e.message})
+</script></html>

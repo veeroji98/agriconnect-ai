@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery insights · AgriConnect</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#143d32;font:16px/1.5 system-ui}main,nav{width:min(1060px,92%);margin:auto}nav,header,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ced9cc}a{color:inherit}nav b{font-size:20px}h1,h2,p{margin:0}h1{font:clamp(32px,5vw,56px) Georgia}header{padding:30px 0 20px}button,select{font:inherit;border:1px solid #c8d4cd;border-radius:9px;padding:10px 16px;background:white;color:inherit;max-width:100%}button{background:#155341;color:white;cursor:pointer}small,p{color:#51675f}section{border:1px solid #dae1d7;background:white;border-radius:18px;padding:24px;margin:18px 0}.total{background:#103e32;color:white;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.total small{color:#c1dbc9}.total b{display:block;font-size:clamp(22px,3vw,36px)}h2{font-size:20px}.row{display:grid;grid-template-columns: minmax(115px,1.5fr) 4fr 80px;gap:12px;align-items:center;padding:9px 0;font-size:14px}.row b{text-align:right}.track{height:12px;background:#eef2ea;border-radius:8px}.bar{height:100%;border-radius:8px;background:#368261}#rows,#model{margin-top:16px}#note{margin-top:14px}main{padding-bottom:36px}[hidden]{display:none!important}@media(max-width:600px){.total{grid-template-columns:1fr 1fr}.total div:first-child{grid-column:span 2}.row{grid-template-columns:1.6fr 1fr 60px;gap:5px}section{padding:17px}}
+</style>
+<nav><b>AgriConnect AI</b><a href="/forecast">Crop forecasts ↗</a><a href="/">← Marketplace</a><a href="/mandi">Mandi prices</a></nav><main>
+<header><div><h1>Delivery insights</h1><p>All farms · Completed orders only</p></div><button id="refresh">Refresh</button></header>
+<p id="status" role="status">Loading delivery history…</p>
+<div id="data" hidden>
+<section class="total"><div><small>All recorded deliveries</small><b id="kg"></b></div><div><small>This month · IST</small><b id="current"></b></div><div><small>Produce types delivered</small><b id="count"></b></div></section>
+<section><h2>Delivered by crop</h2><small>All recorded months · kilograms</small><div id="rows"></div></section>
+<section><div class="flex"><h2>12-month delivery forecast</h2><select id="crop" aria-label="Forecast crop"></select></div><p id="note"></p><div id="model"></div></section>
+<small>Delivery volume reflects fulfilled orders. It excludes unmet demand. Refresh after Kafka processes a delivery to see the updated total.</small></div></main>
+<script>
+const $=id=>document.getElementById(id), names=['Vine tomatoes','Banganapalli mangoes','Foxtail millet','Basmati rice','Green gram','Groundnuts','Red chillies','Fresh okra','Black grapes']
+const fmt=n=>n.toLocaleString('en-IN')+' kg'
+let report
+function bars(id,pairs){
+ const max=Math.max(1,...pairs.map(p=>p[1]));$(id).replaceChildren()
+ for(const [name,n] of pairs){
+ const el=document.createElement('div');el.className='row'
+ el.innerHTML='<span></span><div class="track"><div class="bar"></div></div><b></b>'
+ el.firstChild.textContent=name;el.lastChild.textContent=n.toLocaleString('en-IN');el.querySelector('.bar').style.width=(100*n/max)+'%';$(id).append(el)
+ }}
+function render(){
+ const r=report.rows[+$('crop').value],f=r.forecast
+ $('model').replaceChildren()
+ if(f.status!=='ok'){$('note').textContent='Waiting for history. '+r.months+' of '+f.required+' consecutive completed months available through last month.';return}
+ $('note').textContent=f.model+' · Average absolute error on held-out months '+fmt(f.holdout_mae_kg)
+ const [y,m]=report.asOf.slice(0,7).split('-').map(Number)
+ bars('model',f.next_12_months_kg.map((value,i)=>[new Date(y,m-1+i,1).toLocaleString('en-IN',{month:'short',year:'numeric'}),value]))
+}
+async function load(){
+ $('refresh').disabled=true;$('data').hidden=true
+ try{
+ const token=sessionStorage.getItem('agri.v2.session')
+ if(!token)throw Error('Sign in at the marketplace, then open Delivery insights in this tab.')
+ const res=await fetch('/api/insights',{headers:{Authorization:'Bearer '+token}})
+ if(res.status===401)throw Error('Return to the marketplace to renew your session, then open this page again.')
+ if(!res.ok)throw Error('Delivery data unavailable. Check the V4 worker and V6 services, then retry.')
+ report=await res.json()
+ const rows=report.rows
+ $('status').textContent='Read at '+report.asOf.slice(0,19).replace('T',' ')+' IST'
+ for(const key of ['kg','current'])$(key).textContent=fmt(rows.reduce((n,r)=>n+r[key],0))
+ $('count').textContent=rows.filter(r=>r.kg>0).length+' / '+names.length
+ const ordered=[...rows].sort((a,b)=>b.kg-a.kg)
+ bars('rows',ordered.map(r=>[names[r.crop],r.kg]))
+ if(!$('crop').length){names.forEach((name,i)=>$('crop').add(new Option(name,i)));$('crop').value=ordered[0].crop}
+ render();$('data').hidden=false
+ }catch(e){$('status').textContent=e.message}finally{$('refresh').disabled=false}
+}
+$('refresh').onclick=load;$('crop').onchange=render;load()
+</script></html>

@@ -1,0 +1,43 @@
+name: AgriConnect ECR upload
+on:
+  workflow_call:
+    inputs:
+      confirmation:
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: agri-ecr-mumbai
+  cancel-in-progress: false
+jobs:
+  images:
+    if: github.repository == 'veeroji98/agriconnect-ai' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Verify reviewed revision
+        env:
+          APPROVAL: ${{ inputs.confirmation }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$APPROVAL" = "PUBLISH-$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash ecr-v217/build.sh
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          aws-region: ap-south-1
+          role-to-assume: arn:aws:iam::${{ vars.AGRI_PROOF_ACCOUNT_ID }}:role/AgriConnectImagePublisher
+          role-session-name: AgriPublish-${{ github.run_id }}
+          role-duration-seconds: 1800
+          allowed-account-ids: ${{ vars.AGRI_PROOF_ACCOUNT_ID }}
+          mask-aws-account-id: true
+          retry-max-attempts: 3
+      - name: Publish, verify digests and inspect scanning status
+        env:
+          ACCOUNT: ${{ vars.AGRI_PROOF_ACCOUNT_ID }}
+        run: python3 -I -B ecr-v217/publish.py

@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriConnect • Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:22px;background:#f6f6ef;color:#123f33;font:15px/1.5 system-ui}nav,.line{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}nav{padding-bottom:16px;border-bottom:1px solid #ccdbce}a{color:inherit}h1{font:42px Georgia;margin:26px 0 5px}h2{font:24px Georgia;margin:6px 0 14px}p{margin:4px 0 16px;color:#486759}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.cards section{color:white;background:#103f33;padding:18px;border-radius:15px}.cards b{display:block;font-size:27px}.cards small{color:#bde5c7}article{background:white;border:1px solid #dae3d9;padding:18px;border-radius:15px;margin:12px 0}input,button,select{padding:9px 12px;border:1px solid #b8cdbe;border-radius:7px;font:inherit;background:white;color:inherit;max-width:100%}button{cursor:pointer}button:hover{background:#ebf4eb}.listing{max-height:345px;overflow:auto}.row{display:grid;grid-template-columns:1fr 2fr .8fr 1fr 1fr;text-align:left;width:100%;font-size:14px;padding:11px;border:none;border-bottom:1px solid #ebeee9;gap:4px}.active{background:#e3f1df}.bad{color:#af401c}code{overflow-wrap:anywhere}.band{display:grid;grid-template-columns:160px 1fr 95px;align-items:center;padding:6px 0;gap:9px}.track{background:#f2f4ee;border-radius:4px;overflow:hidden}.fill{min-width:2px;background:#408d69;height:14px;border-radius:4px}.band:last-child .fill{background:#d49b39}#state{color:#216445}#selected{overflow-wrap:anywhere}
+@media(max-width:700px){body{padding:12px}.cards{grid-template-columns:1fr 1fr;gap:8px}.cards section{padding:12px}.cards b{font-size:21px}.row{grid-template-columns:1fr 1.6fr .6fr .9fr;font-size:12px;padding:9px 0}.row span:last-child{display:none}.band{grid-template-columns:102px 1fr 65px;font-size:12px}article{padding:12px}h1{font-size:33px}}
+</style>
+<nav><b>AgriConnect AI &nbsp; / &nbsp; Operations</b><div><a href="http://127.0.0.1:18090/">Marketplace</a> &nbsp; <a href="/metrics">Prometheus metrics</a></div></nav>
+<div class="line"><h1>Service traces</h1><span id="state">Connecting…</span></div>
+<p>Local session · Latency and errors use the latest 100 completed requests.</p>
+<div class="cards"><section>Total requests<b id="total">—</b><small>Since startup</small></section><section>In flight<b id="busy">—</b><small>32 gateway slots</small></section><section>p95 latency<b id="p95">—</b><small>Recent requests</small></section><section>Server errors<b id="errors">—</b><small>Recent 5xx responses</small></section></div>
+<article><div class="line"><h2>Request history</h2><div><select id="filter" aria-label="Filter requests"><option value="">All routes</option><option value="commands">Inventory and orders</option><option value="/api/market">Market</option><option value="/api/plan">Planner</option><option value="/api/mandi">Mandi prices</option><option value="/api/forecast">Forecasts</option><option value="error">4xx and 5xx</option></select> <button id="pause">Pause</button></div></div>
+<div class="row"><span>Time</span><span>Route</span><span>Status</span><span>Duration</span><span>Trace</span></div><div id="list" class="listing"></div></article>
+<article id="selected"></article>
+<p>Marketplace and analytics bars measure gateway round trips. Controller, database, snapshot and payment timings can overlap. Do not add nested times. A listing cache hit can still involve other database queries.</p>
+<script>
+const $=id=>document.getElementById(id),ms=n=>(n/1000).toFixed(1)+' ms'
+let data=[],picked='',paused=false,waiting=false
+function breakdown(c){
+ const d=c.details
+ if(!d)return '<p>Python processing <b>'+ms(c.serverUs)+'</b> · Span <code>'+c.server+'</code></p>'
+ let text='<p><b>Spring controller '+ms(c.serverUs)+'</b> · Span <code>'+c.server+'</code></p>'
+ if(d.revision)text+='<p>PostgreSQL revision check · '+ms(d.revision)+'</p>'
+ if(d.node!=='none'){
+ text+='<p><b>'+d.node+' · '+(d.status||'No response')+'</b> · Round trip '+ms(d.roundtrip)+' · Client span <code>'+d.client+'</code><br>'
+ text+=d.remote==='none'?'No confirmed service span':'Service processing '+ms(d.processing)+' · Span <code>'+d.remote+'</code>'
+ if(d.payment)text+='<br>Payment simulator round trip · '+ms(d.payment)
+ text+='</p>'}
+ if(d.view)text+='<p>Marketplace snapshot · '+ms(d.view)+' · Listing cache '+(d.cache==='none'?'not consulted':d.cache)+'</p>'
+ return text
+}
+function draw(){
+ const f=$('filter').value,rows=data.filter(x=>f==='commands'?x.calls.some(c=>c.details&&c.details.node!=='none'):f==='error'?x.code>=400:!f||x.route===f)
+ const t=rows.find(x=>x.id===picked)||rows[0]
+ if(!t){$('list').textContent='No matching requests yet. Open the marketplace and calculate a plan.';$('selected').textContent='Select a request to inspect its timings.';return}
+ $('list').innerHTML=rows.map(r=>'<button class="row '+(r.id===t.id?'active':'')+'" data-id="'+r.id+'"><span>'+new Date(r.at).toLocaleTimeString('en-GB')+'</span><span>'+r.route+'</span><span class="'+(r.code>=400?'bad':'')+'">'+r.code+'</span><span>'+ms(r.us)+'</span><span>'+r.id.slice(0,8)+'</span></button>').join('')
+ function bar(label,start,n){return '<div class="band"><span>'+label+'</span><div class="track"><div class="fill" style="margin-left:'+start*100/Math.max(1,t.us)+'%;width:'+n*100/Math.max(1,t.us)+'%"></div></div><b>'+ms(n)+'</b></div>'}
+ $('selected').innerHTML='<h2>'+t.route+' · '+t.code+'</h2><p>Trace <code>'+t.id+'</code></p>'+bar('Gateway',0,t.us)+t.calls.map(c=>bar(c.service+' '+(c.code||'failed'),c.start,c.us)).join('')+
+ t.calls.filter(c=>c.server).map(breakdown).join('')+'<details><summary>Span IDs</summary>Root <code>'+t.root+'</code>'+t.calls.map(c=>'<br>'+c.service+' <code>'+c.span+'</code>').join('')+'</details>'
+}
+async function poll(){if(waiting||paused)return;waiting=true;try{
+ let r=await fetch('/traces');if(!r.ok)throw Error();let z=await r.json();if(paused)return;data=z.traces
+ $('total').textContent=z.requests;$('busy').textContent=z.busy;$('errors').textContent=data.filter(r=>r.code>=500).length
+ $('p95').textContent=data.length?ms(data.map(t=>t.us).sort((a,b)=>a-b)[Math.ceil(.95*data.length)-1]):'—'
+ $('state').textContent='Updated '+new Date().toLocaleTimeString();draw()
+ }catch{$('state').textContent='Disconnected · showing last snapshot'}finally{waiting=false}}
+$('list').onclick=e=>{let b=e.target.closest('button');if(b){picked=b.dataset.id;draw()}}
+$('filter').onchange=()=>{picked='';draw()}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';if(paused)$('state').textContent='Paused';else poll()}
+poll();setInterval(poll,3000)
+</script></html>

@@ -1,0 +1,32 @@
+name: AgriConnect container builds
+on:
+  push:
+    branches: [main]
+    paths: ['ecr-v217/**', '.github/workflows/agri-images*.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Enter PUBLISH followed by a hyphen and the reviewed full main commit SHA to store eight private ECR images'
+        required: true
+        type: string
+        default: BUILD
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name == 'push' || inputs.publish == 'BUILD'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash ecr-v217/build.sh
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish != 'BUILD' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/agri-images-job.yml
+    with:
+      confirmation: ${{ inputs.publish }}

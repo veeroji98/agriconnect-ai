@@ -54,16 +54,25 @@ CMD ["-Xmx96m","com.agriconnect.CommandNode","INVENTORY"]
 FROM backend AS orders
 CMD ["-Xmx128m","com.agriconnect.CommandNode","ORDERS"]
 
-FROM python:3.12-slim-trixie AS pybase
-RUN apt-get -o APT::Update::Error-Mode=any update && \
-    DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
+FROM amazonlinux:2023 AS pybase
+RUN dnf -y --refresh upgrade && \
+    dnf -y --setopt=install_weak_deps=False install python3.12 ca-certificates && \
+    dnf clean all && rm -rf /var/cache/dnf && \
+    mkdir -p /usr/local/bin && ln -s /usr/bin/python3.12 /usr/local/bin/python
+ENV PATH="/usr/local/bin:${PATH}"
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN mkdir -p .local/v7 .local/delivery && chown -R 10001:10001 .local
 
 USER 10001:10001
-RUN python -c "import sqlite3,ssl; db=sqlite3.connect(':memory:'); assert db.execute('select 1').fetchone()==(1,); print(sqlite3.sqlite_version,ssl.OPENSSL_VERSION)"
+RUN python -c "import sqlite3,ssl,sys,os; assert sys.version_info[:2]==(3,12) and os.getuid()==10001; db=sqlite3.connect(':memory:'); assert db.execute('select 1').fetchone()==(1,); print(sqlite3.sqlite_version,ssl.OPENSSL_VERSION)"
+
+# Only the build stage needs pip. The approved wheel is CPython 3.12 linux/amd64.
+FROM pybase AS kafka_deps
 USER 0
+RUN dnf -y --setopt=install_weak_deps=False install python3.12-pip && \
+    echo 'confluent-kafka==2.10.1 --hash=sha256:08aef1602a5dd2fc448dac5009b345d93304d8ab53640c8a63f06714f4420294' > /tmp/kafka.txt && \
+    python -m pip install --no-cache-dir --only-binary=:all: --require-hashes --target /opt/kafka-python -r /tmp/kafka.txt
 
 FROM pybase AS payment
 COPY py/payment.py .
@@ -78,7 +87,9 @@ USER 10001:10001
 CMD ["python","analytics.py"]
 
 FROM pybase AS consumer
-RUN pip install --no-cache-dir --only-binary=:all: confluent-kafka==2.10.1
+COPY --from=kafka_deps /opt/kafka-python /opt/kafka-python
+ENV PYTHONPATH=/opt/kafka-python
+RUN python -c "from confluent_kafka import Consumer, Producer, KafkaException, libversion; print(libversion())"
 COPY py/ai-engine/ ai-engine/
 COPY py/kafka-v4/ kafka-v4/
 USER 10001:10001

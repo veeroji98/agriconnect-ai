@@ -103,11 +103,11 @@ def publish():
             try:
                 critical,high=scan(name,digest)
                 status=f'Critical {critical}, high {high}'
-                blocked|=critical>0
+                blocked|=critical>0 or high>0
             except RuntimeError as exc:
                 status=str(exc);blocked=True
             print(name,digest,status)
             print(f'- {name} `{digest}` {status}',file=summary)
-    require(not blocked,'Review scan failures or critical findings. Images remain private. No deployment performed.')
-    print('PASS eight private ECR digests, completed basic scans, zero reported critical findings')
+    require(not blocked,'Review scan failures or high/critical findings. Images remain private. No deployment performed.')
+    print('PASS eight private ECR digests, completed basic scans, zero reported critical findings and zero reported high findings')
 if __name__=='__main__':publish()

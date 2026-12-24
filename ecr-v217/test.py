@@ -33,7 +33,15 @@ class Tests(unittest.TestCase):
         self.exercise(False,0)
     def test_block(self):
         self.exercise(True,1)
-    def exercise(self,exists,critical):
+    def test_block_high(self):
+        self.exercise(True,0,15)
+    def test_block_mixed(self):
+        self.exercise(False,1,2)
+    def test_unexpected_high(self):
+        with patch('builtins.print'):
+            self.assertEqual(p.report('api',{'imageScanFindings':{'findingSeverityCounts':{},
+                'findings':[{'severity':'HIGH'}]}},'CURRENT'),(0,1))
+    def exercise(self,exists,critical,high=0):
         names=['agriconnect/'+s for s in p.SERVICES]
         account='000000000000'
         host=account+'.dkr.ecr.ap-south-1.amazonaws.com'
@@ -43,11 +51,11 @@ class Tests(unittest.TestCase):
             if action=='describe-images':
                 if not exists and kwargs:return None
                 return {'imageDetails':[{'imageDigest':'sha256:'+'a'*64}]}
-            if action=='describe-image-scan-findings':return {'imageScanStatus':{'status':'COMPLETE'},'imageScanFindings':{'findingSeverityCounts':{'CRITICAL':critical}}}
+            if action=='describe-image-scan-findings':return {'imageScanStatus':{'status':'COMPLETE'},'imageScanFindings':{'findingSeverityCounts':{'CRITICAL':critical,'HIGH':high}}}
             raise AssertionError(action)
         arn=f'arn:aws:sts::{account}:assumed-role/AgriConnectImagePublisher/AgriPublish-4'
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,dict(ACCOUNT=account,GITHUB_ACTIONS='true',GITHUB_REF='refs/heads/main',GITHUB_SHA='b'*40,GITHUB_RUN_ID='4',GITHUB_STEP_SUMMARY=d+'/summary')),patch.object(p,'ecr',side_effect=api),patch.object(p.sp,'check_output',side_effect=[arn,b'dummy']),patch.object(p.sp,'run') as docker,patch('builtins.print'):
-            if critical:
+            if critical or high:
                 with self.assertRaises(RuntimeError):p.publish()
             else:p.publish()
             self.assertEqual(sum('push' in c.args[0] for c in docker.call_args_list),0 if exists else 8)

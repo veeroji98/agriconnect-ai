@@ -54,12 +54,16 @@ CMD ["-Xmx96m","com.agriconnect.CommandNode","INVENTORY"]
 FROM backend AS orders
 CMD ["-Xmx128m","com.agriconnect.CommandNode","ORDERS"]
 
-FROM python:3.12-slim-bookworm AS pybase
+FROM python:3.12-slim-trixie AS pybase
 RUN apt-get -o APT::Update::Error-Mode=any update && \
     DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN mkdir -p .local/v7 .local/delivery && chown -R 10001:10001 .local
+
+USER 10001:10001
+RUN python -c "import sqlite3,ssl; db=sqlite3.connect(':memory:'); assert db.execute('select 1').fetchone()==(1,); print(sqlite3.sqlite_version,ssl.OPENSSL_VERSION)"
+USER 0
 
 FROM pybase AS payment
 COPY py/payment.py .

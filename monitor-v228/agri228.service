@@ -1,0 +1,9 @@
+[Unit]
+Description=AgriConnect local health checks
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/agri228/agent.py send
+TimeoutStartSec=150
+UMask=0077
+Nice=10

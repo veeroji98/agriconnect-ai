@@ -1,0 +1,25 @@
+[Unit]
+Description=AgriConnect V36 member pilot
+After=network.target
+[Service]
+DynamicUser=yes
+StateDirectory=agri360
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/agri360
+ExecStart=@JAVA@ -XX:ActiveProcessorCount=2 -Xmx100m -Djoin.web=/opt/agri361/web -Djdk.httpclient.allowRestrictedHeaders=host -Djoin.kc=http://@IP@:8080 -cp /opt/agri361:/opt/agri361/jwt.jar Join
+Restart=on-failure
+RestartSec=5
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=64
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+IPAddressAllow=@IP@/32
+LoadCredential=key:/etc/agri361/key
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

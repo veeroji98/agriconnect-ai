@@ -1,0 +1,13 @@
+[Unit]
+Description=Publish validated AgriConnect mandi data
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB /opt/agri420/feed.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/agri420/web
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=45
+UMask=0077

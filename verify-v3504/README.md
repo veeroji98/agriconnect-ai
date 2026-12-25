@@ -1,0 +1,3 @@
+V35.0.4 verification runner for the existing V35.0 deployment
+Run bash verify-v3504/run.sh verify from the Mac project root. Uses the installed Playwright environment and existing agri-deployer profile. No redeployment, credential changes or EC2 restart. The browser-only command is bash verify-v3504/run.sh browser.
+The complete verify command checks the deployed templates, all three roles, live Chromium at three sizes, two simulated orders, a snapshot and restore drill and a temporary service restart test. It needs a running demo with at least 20 minutes left at the operations check. Normal metered usage applies. Test orders remain in the exchange. Only share the CHECK, PASS, HTTP and STOP lines, never login URLs or secrets.

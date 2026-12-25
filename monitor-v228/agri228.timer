@@ -1,0 +1,9 @@
+[Unit]
+Description=Sample AgriConnect services every three minutes
+[Timer]
+OnActiveSec=3min
+OnUnitActiveSec=3min
+AccuracySec=5s
+Unit=agri228.service
+[Install]
+WantedBy=timers.target

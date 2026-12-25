@@ -1,0 +1,11 @@
+[Unit]
+Description=AgriConnect exchange snapshot during demo uptime
+
+[Timer]
+OnActiveSec=5min
+OnUnitActiveSec=15min
+AccuracySec=20s
+Unit=agri350.service
+
+[Install]
+WantedBy=timers.target

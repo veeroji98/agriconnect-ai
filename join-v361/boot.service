@@ -1,0 +1,12 @@
+[Unit]
+Description=AgriConnect member routes following successful demo startup
+After=agri225.service
+Requisite=agri225.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB /opt/agri361/host.py boot
+RemainAfterExit=yes
+TimeoutStartSec=200
+UMask=0077
+[Install]
+WantedBy=multi-user.target

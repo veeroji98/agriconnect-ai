@@ -1,0 +1,19 @@
+[Unit]
+Description=AgriConnect exchange snapshot
+After=agri225.service
+ConditionPathExists=/var/lib/agri225/drafts/exchange341.sqlite
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/agri350/vault.py backup
+TimeoutStartSec=90
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+PrivateNetwork=true
+RuntimeDirectory=agri350mount
+RuntimeDirectoryMode=0711
+BindReadOnlyPaths=/var/lib/agri225/drafts:/run/agri350mount/source
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agri350

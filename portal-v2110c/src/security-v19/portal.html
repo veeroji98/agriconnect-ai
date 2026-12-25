@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>@HEADING@ · AgriConnect AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6ef;color:#173b30;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#fff;border-bottom:1px solid #dee4da}nav,main,footer{width:min(1140px,92%);margin:auto}nav,.brand,.bar,.row,.tools{display:flex;align-items:center;gap:12px}nav{min-height:74px}.brand{font-weight:750;font-size:21px;letter-spacing:-.8px;gap:8px;margin-right:auto}.brand i{font-weight:700;font-style:normal;color:#518341}h1,small,.columns{font:700 11px/1.4 Arial;letter-spacing:1.25px;text-transform:uppercase;color:#617569}h1{background:#ecf3e6;color:#30633f;padding:6px 12px;border-radius:25px}a{color:#246941;text-decoration:none;font-weight:650;font-size:14px}a:hover{text-decoration:underline}button,input,select{font:inherit;border:1px solid #d6dfd6;border-radius:9px;min-height:42px;padding:9px 12px;color:inherit;background:#fff;min-width:0}button{font-weight:650;cursor:pointer;font-size:14px}button:hover{background:#f2f7ed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c58926;outline-offset:2px}
+main{margin:28px auto}.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:#103d32;color:white;padding:34px 40px}.scene{position:absolute;bottom:0;right:0;height:100%;z-index:-1}.hero h2{font:normal clamp(34px,4vw,52px)/1.1 Georgia;letter-spacing:-1.6px;margin:0}.hero p{color:#dae8d8;max-width:54%;margin:9px 0 0}.metrics{display:flex;gap:26px;margin-top:30px}.metrics div+div{padding-left:26px;border-left:1px solid #ffffff40}.metrics strong{font-size:28px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}.metrics span{display:block;color:#dae8d8;font-size:13px;margin-top:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(305px,1fr);gap:22px;align-items:start;margin-top:22px}.owned,.drafts,.welcome{background:#fff;border:1px solid #dfe5d9;border-radius:18px;padding:26px;box-shadow:0 3px 8px #14392704}h2{font-size:22px;letter-spacing:-.6px;margin:0}.bar,.row{justify-content:space-between}p{color:#586d61;margin:8px 0 16px}.tools{margin:19px 0;gap:9px}.tools input{flex:1}.tools select,.tools button,.tools input{font-size:14px}.columns,.entry{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:center;gap:8px}.columns{background:#f3f6f0;border-radius:7px;padding:12px;letter-spacing:1px;margin-top:15px}.entry{padding:14px 12px;border-bottom:1px solid #e8ece5;overflow-wrap:anywhere}.entry:last-child{border:0}.entry small{display:block;font-weight:400;letter-spacing:.4px;margin-top:2px}.entry em{justify-self:start;padding:4px 10px;border-radius:12px;font:600 12px/1.4 Arial}.good{background:#e5f4df;color:#296131}.bad{background:#fbe9df;color:#924230}.other{background:#f6f0d9;color:#77590d}.empty{text-align:center;padding:48px 5px}.drafts h2{margin:7px 0}.drafts small{color:#487245}.drafts p,.welcome p,#matches{font-size:14px}label{display:block;font-weight:600;font-size:14px;margin-top:16px}label select,label input{width:100%;margin-top:6px;font-weight:400}label+button,.welcome button{background:#176248;color:white;margin-top:18px;width:100%;min-height:46px}label+button:hover,.welcome button:hover{background:#0c4833}.row{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}.row button{color:#974432;border:none}footer{font-size:13px;color:#596f61;padding-bottom:30px;text-align:center}.login .metrics,.login nav form,.login h1,.logout .welcome,.personal .metrics,[hidden]{display:none!important}.login main{max-width:900px;margin-top:9vh}.login .hero{padding-block:74px}.welcome{max-width:440px;margin:22px auto}.login .grid{display:none}.welcome button{margin:0 0 14px}.welcome p{margin:0}
+@media(max-width:1040px){.scene{right:-85px}.hero p{max-width:48%}.grid{gap:14px}.owned,.drafts{padding:19px}.tools{flex-wrap:wrap}.tools input{flex-basis:100%}.tools select{flex:1}}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.scene{opacity:.65;right:-145px}.hero{padding:25px}.hero p{max-width:60%}.metrics{gap:14px}.metrics div+div{padding-left:14px}.metrics span{font-size:12px}.metrics strong{font-size:23px}.brand{font-size:18px}nav button{font-size:12px;padding:8px}nav{gap:6px}nav h1{display:none}.bar a{font-size:13px}}
+@media(max-width:620px){.hero,.login .hero{padding:22px 18px 105px}.scene{height:112px;opacity:1;right:0}.hero p{max-width:none;font-size:14px}.metrics{margin-top:18px;justify-content:space-between;gap:6px}.metrics div+div{padding-left:9px}.metrics span{font-size:11px}.metrics strong{font-size:21px}.owned,.drafts{padding:16px}.columns,.entry{grid-template-columns:1.3fr .95fr 1fr;padding:12px 4px;font-size:13px}.columns{font-size:10px;letter-spacing:.45px}.entry em{padding:4px 6px;font-size:11px}.grid,main{margin-top:14px}.brand svg{width:27px}h2{font-size:19px}.brand{gap:4px;font-size:17px}nav{min-height:64px}.tools select,.tools input,label input,label select{font-size:16px}}
+aside{min-width:0}#market{background:white;border:1px solid #dfe5d9;padding:23px;border-radius:18px;margin-bottom:18px;scroll-margin-top:12px}#market h2{margin:6px 0}#market button{width:100%;margin-top:12px}#market .primary{background:#15543b;color:white}#market input,#market select{max-width:100%;min-width:0}#market .notice{background:#edf4df;color:#23472e;padding:12px;border-radius:10px;font-size:14px}.review{font-weight:600;color:#173b30;overflow-wrap:anywhere}a.jump{display:inline-block;margin-top:10px;color:#e6f9bc;text-decoration:underline}.login .jump,.personal .jump{display:none}.join,.member{background:#fff;border:1px solid #dfe5d9;border-radius:18px;padding:24px}.join{margin-bottom:20px}.join h2{margin-top:8px}.join details{border-top:1px solid #dfe5d9;padding:14px 0}.join summary{cursor:pointer;color:#166448;font-weight:650}.join summary:hover{text-decoration:underline}.join button{background:#15543b;color:white;width:100%;margin-top:15px}.join .accept{display:flex;align-items:center;gap:9px;font-weight:400}.join .accept input{width:18px;height:18px;min-height:18px;flex:none;margin:0}.member{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 20px;overflow-wrap:anywhere}.join p{font-size:14px}[role=alert]{padding:15px;background:#fff2d2}.personal .hero{min-height:210px}.personal .hero p{max-width:55%}@media(max-width:620px){.personal .hero p{max-width:100%}.join{padding:16px}}.left{min-width:0}#orders{border:1px solid #dfe5d9;border-radius:18px;background:white;padding:22px;margin-bottom:20px;scroll-margin-top:10px;max-height:680px;overflow:auto}#orders p{font-size:14px;margin:7px 0 14px}.order{border-top:1px solid #e0e7dd;padding:14px 0}.order summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}.order summary span{float:right;color:#34694e;font-size:13px}.timeline,.order form{display:flex;gap:8px;flex-wrap:wrap}.timeline{margin:16px 0 10px}.timeline span{background:#e8f3de;border-radius:7px;color:#245539;padding:5px 9px;font-size:12px}.timeline span+span:before{content:'→ ';color:#547956}.order button{background:#165c44;color:white}.order button[value=cancel]{background:white;color:#96371b}.order button:hover{filter:brightness(.91)}@media(max-width:620px){#orders{padding:15px}.order summary span{float:none;display:block;margin-top:4px}#orders .bar{flex-wrap:wrap}}</style><style>:root{--ink:#153d32;--pine:#105b46;--paper:#f5f7f4;--line:#dfe7df;--rail:232px}
+body{background:var(--paper);font:15px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+body.workspace{max-width:none;padding:0 0 40px var(--rail);margin:0}
+.workspace main,.workspace footer,.workspace>header>nav,.workspace>.desk{width:min(1240px,94%);margin:0 auto}
+.workspace main,.workspace>.desk{padding-top:24px}
+.workspace footer{padding:26px 0 0}
+.rail{display:none}
+.workspace .rail{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:#fff;width:var(--rail);border-right:1px solid var(--line);z-index:9;padding:24px 14px;overflow-y:auto;gap:4px}
+.rail .identity,.rail a,.rail button,.rail .where{display:flex;align-items:center;gap:12px;text-decoration:none;color:#435b52;font-family:inherit;letter-spacing:0;margin:0}
+.rail .identity{color:#103d32;font-size:20px;font-weight:750;letter-spacing:-.8px;padding:0 7px 18px;gap:7px}
+.rail .identity span{color:#588239}
+.rail a,.rail button,.rail .where{padding:11px 12px;border:0;background:none;font-size:14px;font-weight:550;line-height:1.35;border-radius:9px;text-align:left;white-space:normal;min-height:42px;width:100%;box-sizing:border-box;cursor:pointer}
+.rail a:hover,.rail button:hover{background:#eef6ed;color:#144633}
+.rail [aria-current=page],.rail button[aria-pressed=true]{background:#e1f1e6;color:#0c583b;font-weight:700}
+.rail svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail .identity svg{width:30px;height:30px;stroke:none}
+.rail .category{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#61786d;margin:20px 12px 6px}
+.rail .tabs{display:contents}
+.rail .foot{margin-top:auto;padding:24px 12px 0;font-size:12px;color:#60736a}
+.workspace>header{background:#fff;border-bottom:1px solid var(--line);padding:0;margin:0}
+.workspace>header>nav{padding:0;min-height:70px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-start}
+.workspace>header .brand{display:none}
+.workspace>header>nav .crumb{margin-right:auto;font-size:14px;font-weight:600}
+.workspace>header>nav .crumb span{color:#688075;font-weight:400}
+.workspace>header>nav a{margin:0;color:var(--pine);font-weight:650;font-size:14px;text-decoration:none}
+.workspace>header>nav button{border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);padding:8px 12px;min-height:38px}
+.workspace .hero{border-radius:18px}
+.workspace .grid>*{min-width:0}
+.workspace .scene{max-width:62%}
+.workspace .hero h2{font-size:clamp(32px,3.4vw,48px)}
+.workspace .entry span,.workspace .metrics,.workspace .barValue{font-variant-numeric:tabular-nums}
+.workspace .hero p{max-width:53%}
+.workspace .hero .metrics{position:relative;gap:22px}
+.workspace .hero .metrics div+div{padding-left:22px}
+.workspace .jump{font-size:13px}
+.workspace .left,.workspace aside{min-width:0}
+.workspace .owned,.workspace #market,.workspace #orders,.workspace .drafts,.workspace .panel,.workspace .overviewCard{border-radius:16px;border:1px solid var(--line);background:#fff;padding:22px;box-shadow:0 2px 5px #12372904}
+.workspace .overviewCard{margin-bottom:18px}
+.workspace #orders{max-height:470px}
+.workspace .bar{flex-wrap:wrap}
+.workspace .bar button{font-size:13px}
+.workspace .tools{flex-wrap:wrap}
+.workspace .tools input{min-width:120px}
+.workspace .metrics div{min-width:0;overflow-wrap:anywhere}
+.workspace .drafts,.workspace #market,.workspace .owned,.workspace #orders{scroll-margin-top:14px}
+.workspace .barData{display:grid;grid-template-columns:minmax(80px,1fr) minmax(60px,1.6fr) minmax(74px,auto);align-items:center;gap:12px;width:100%;border:0;padding:7px 3px;background:none;font-size:14px;font-weight:550;text-align:left;min-height:40px}
+.workspace .barData:hover{background:#f3f8ef}
+.barData span{overflow-wrap:anywhere}
+.barTrack{height:12px;border-radius:4px;background:#edf1eb;overflow:hidden}
+.barTrack span{display:block;height:100%;border-radius:4px;background:#248062}
+.barData:nth-child(2) .barTrack span{background:#70a655}
+.barData:nth-child(3) .barTrack span{background:#d59b3a}
+.barValue{text-align:right}
+.workspace .barData:focus-visible,.workspace button:focus-visible,.workspace a:focus-visible{outline:3px solid #c78b22;outline-offset:2px}
+.workspace .desk>section{scroll-margin-top:12px}
+.workspace .desk>header{padding:0;border:0;background:transparent}
+.workspace .desk>header h1{font:normal clamp(32px,4vw,42px)/1.2 Georgia;margin:0}
+.workspace .desk>header p{margin:6px 0 16px}
+.workspace :is(button,input,select){max-width:100%}
+.workspace .desk .line{flex-wrap:wrap}
+.workspace :is(article,.panel,.drafts,aside){overflow-wrap:anywhere}
+.workspace .desk .hero h2{font-size:24px}
+.workspace .desk .hero p{max-width:none}
+.desktopOnly{display:flex}
+#menu18,.login .crumb,.personal .crumb{display:none}
+@media(min-width:961px) and (max-width:1210px){
+.workspace main .grid{grid-template-columns:minmax(0,1fr) 282px;gap:14px}
+.workspace .scene{right:-85px}
+.workspace main .hero{padding:24px}
+.workspace .metrics{font-size:13px}
+.workspace .desk .hero .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:960px){
+body.workspace{padding-left:0}
+.workspace #menu18{display:block}
+.workspace .rail{display:none;top:64px;bottom:auto;width:100%;max-height:calc(100dvh - 64px);padding:10px 16px 20px;box-shadow:0 12px 18px #142d221c}
+.workspace.menuOpen .rail{display:flex}
+.workspace .rail .identity,.workspace .rail .foot{display:none}
+.workspace>header>nav{min-height:64px;gap:7px;flex-wrap:nowrap}
+.workspace.menuOpen>header{position:sticky;top:0;z-index:10}
+.workspace .crumb span{display:none}
+.workspace .scene{right:-75px}
+.workspace main .grid{grid-template-columns:minmax(0,1fr)}
+.workspace main,.workspace>.desk{padding-top:16px}
+}
+@media(max-width:650px){
+.workspace .scene{max-width:100%;right:0;height:108px;opacity:1}
+.workspace main .hero{padding:22px 16px 105px}
+.workspace .hero p{max-width:none}
+.workspace .hero .metrics{gap:6px}
+.workspace .hero .metrics div+div{padding-left:9px}
+.workspace .owned,.workspace #market,.workspace #orders,.workspace .drafts,.workspace .panel,.workspace .overviewCard{padding:15px}
+.workspace main .grid{gap:10px}
+.workspace .barData{font-size:13px;gap:6px}
+.workspace .tools>input{flex-basis:100%}
+.workspace .desk .grid,.workspace .desk .duo{grid-template-columns:minmax(0,1fr)}
+.workspace .desk .hero .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.workspace .desk .group{flex-wrap:wrap}
+.workspace .desk label input,.workspace .desk label select{font-size:16px}
+.workspace>header>nav .crumb{font-size:13px}
+.workspace>header>nav button{font-size:13px;padding:7px 9px}
+.workspace>header>nav h1{font-size:10px;padding:5px 8px}
+.workspace .jump{display:block;margin-left:0!important}
+}
+@media(max-width:460px){.workspace>header>nav .crumb{display:none}.workspace #menu18{margin-right:auto}.workspace .desk .hero .grid{grid-template-columns:minmax(0,1fr)}.workspace .entry{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}}
+@media print{body.workspace{padding:0}.workspace .rail,.workspace>header,.workspace footer,.workspace button{display:none!important}}
+
+.workspace .overviewCard .bar{justify-content:space-between}
+.workspace .overviewCard p{font-size:13px;color:#49675a;margin:8px 0}
+.workspace #reset18{padding:4px 8px;min-height:32px;font-size:13px}
+.workspace>header>nav{border-bottom:0}
+.workspace .rail a span{overflow-wrap:anywhere}
+.workspace .rail .identity span{margin-left:-3px}
+.workspace .rail .tabs button{border-radius:9px}
+.workspace .desk>header{display:flex}
+.workspace .overviewCard select{font-size:14px}
+.workspace .entry b{overflow-wrap:anywhere}
+</style></head>
+<body class="@PATH@ @TYPE@ @WORKSPACE@" id=overview><div class=rail id=rail18 role=navigation aria-label="Workspace"><div class=identity><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#175841"/><path fill="#d0e89d" d="M18 27Q20 9 30 7Q31 21 21 22L20 29H17Q17 23 13 22Q6 21 6 12Q16 12 18 27"/></svg>AgriConnect <span>AI</span></div><div class=category>Workspace</div><a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span id=overviewLink>Overview</span></a><a href="#market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span id=marketLink>Marketplace</span></a><a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v12H3z M15 9h4l3 5v3h-7M5 17v3h3v-3M17 17v3h3v-3"/></svg><span id=ordersLink>Orders</span></a><a href="#records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span id=recordsLink>Records</span></a><a href="#drafts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l13-13 4 4-13 13H4zM14 6l4 4"/></svg><span id=draftsLink>Private drafts</span></a><div class=category>Crop intelligence</div><a href="/auth/intelligence#account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 10v10"/></svg>My orders</a><a href="/auth/intelligence#outlook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-7 4 3 8-10M14 5h7v7"/></svg>Simulated outlook</a><a href="/auth/intelligence#regional"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9h16v12M2 9l3-6h14l3 6zM9 21v-7h6v7"/></svg>Regional markets</a><a href="/auth/intelligence#weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17a4 4 0 1 1 1-8 6 6 0 0 1 12 2 3 3 0 0 1-1 6zM9 20v2M15 20v2"/></svg>Weather &amp; soil</a><a href="/auth/intelligence#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11Q12 3 21 3Q21 12 12 12M12 17Q3 17 3 8Q12 8 12 17"/></svg>Crop planner</a><a href="/auth/intelligence#advisor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM8 9h8M8 13h4"/></svg>Ask AgriConnect</a><a href="/auth/intelligence#returns"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Net returns</a><a href="/auth/intelligence#research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/></svg>Ask with sources</a><div class=foot>AgriConnect AI · Local demo<br>Workspace V19</div></div>
+<header><nav><button type=button id=menu18 aria-controls=rail18 aria-expanded=false>☰ Menu</button><div class=crumb><span>AgriConnect / </span>Dashboard</div><div class=brand><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#175841"/><path fill="#d0e89d" d="M18 27Q20 9 30 7Q31 21 21 22L20 29H17Q17 23 13 22Q6 21 6 12Q16 12 18 27"/></svg>AgriConnect <i>AI</i></div><h1>@ROLE@</h1><form method=post action="/auth/@PATH@"><button>Sign out</button></form></nav></header>
+<main><div class=hero>
+<svg class=scene viewBox="0 0 600 260" aria-hidden="true">
+<defs><linearGradient id="fade"><stop stop-color="#103d32"/><stop offset=".52" stop-color="#103d32" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1e5446"/><stop offset="1" stop-color="#a5bd79"/></linearGradient><g id="tree"><path d="M0 0V-24" stroke="#233f2a" stroke-width="3"/><ellipse cy="-40" rx="10" ry="34" fill="#164f38"/></g></defs>
+<rect width="600" height="260" fill="url(#sky)"/><circle cx="438" cy="96" r="65" fill="#f8d57f"/><path d="M300 54q8 -3 15 4q6 -9 15 -8M337 33q6 -2 11 4q4 -7 11 -7M550 66q7 -4 12 3q5 -7 13 -6" stroke="#dfebc0" stroke-width="2" fill="none"/>
+<path fill="#779f66" d="M0 100Q85 155 175 93T373 127Q474 95 520 111L600 81V260H0"/><path fill="#3e7952" d="M0 151Q135 77 285 153T600 115V260H0"/><path fill="#bace7f" d="M0 173Q220 104 340 158T600 138V260H0"/>
+<use href="#tree" x="308" y="165"/><use href="#tree" x="331" y="168"/><use href="#tree" x="525" y="172"/><use href="#tree" x="552" y="162"/>
+<path d="M364 176V140L393 120L420 140V176" fill="#ffebbd"/><path d="M420 140H482V178H420" fill="#d9b575"/><path d="M356 143L392 115H454L489 143H419L392 122L364 143" fill="#a35332"/><path d="M384 177V149H400V177M434 151H444V161H434M457 151H467V161H457" fill="#284e39"/>
+<path fill="#d2b955" d="M0 199Q290 136 600 191V260H0"/><path stroke="#ffdf84" stroke-width="5" fill="none" d="M211 255Q252 184 384 171M290 260Q304 199 409 171M352 260Q358 198 437 172M408 260Q406 203 460 175M476 260Q454 199 490 177"/>
+<path fill="#629143" d="M350 260Q425 177 600 154V260"/><path fill="#236242" d="M392 260Q470 190 600 165Q474 203 435 260M470 260Q520 202 600 181Q530 218 509 260M552 260Q571 225 600 211V260M0 135Q229 133 358 260H0"/>
+<path fill="#164d37" d="M0 158Q194 152 302 260H250Q160 177 0 175M0 194Q135 187 203 260H142Q96 217 0 213"/><rect width="600" height="260" fill="url(#fade)"/>
+</svg>
+<h2>@HEADING@</h2><p>@INTRO@</p><a class=jump href=#market>Go to marketplace actions ↓</a><a class=jump style="margin-left:14px" href="/auth/intelligence">Crop intelligence →</a><div class=metrics><div><strong>@NUMBER@</strong><span>@LABEL@</span></div>@METRICS@</div></div>
+<div class=welcome><form method=post action=/auth/login><button>Continue with Keycloak →</button></form><p>Use your assigned farmer, consumer or business demo account.</p></div>
+<div class=grid>@EXTRA@</div></main>
+<footer>AgriConnect AI · V21.10c · Private AWS demo · Three-minute portal sessions</footer>
+<script nonce="@NONCE@">
+;(()=>{
+ const menu=document.getElementById('menu18'),rail=document.getElementById('rail18')
+ if(!menu||!rail)return
+ function open(flag){document.body.classList.toggle('menuOpen',flag);menu.setAttribute('aria-expanded',String(flag))}
+ menu.onclick=()=>open(!document.body.classList.contains('menuOpen'))
+ rail.addEventListener('click',e=>{if(e.target.closest('a,button'))open(false)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menuOpen')){open(false);menu.focus()}})
+ document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!rail.contains(e.target))open(false)})
+})()
+;
+function cropTotals(items,byCount){
+ const totals=new Map()
+ for(const row of items){
+  if(row.hidden) continue
+  const crop=row.querySelector('b').textContent
+  const kg=Number(row.children[1].textContent.replace(/ kg$/,''))
+  totals.set(crop,(totals.get(crop)||0)+(byCount?1:kg))
+ }
+ return [...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5)
+}
+const chart18=document.getElementById('crop18')
+if(chart18){
+ const get=id=>document.getElementById(id)
+ for(const id of ['orders','records','market']){
+  const label=get(id)?.querySelector('h2')
+  if(label)get(id+'Link').textContent=label.textContent
+ }
+ function highlight(){
+  const links=[...document.querySelectorAll('.rail a[href^="#"]')]
+  const current=links.find(a=>a.hash===location.hash)||links[0]
+  for(const a of links)if(a===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ }
+ highlight()
+ window.addEventListener('hashchange',highlight)
+ const items=[...document.querySelectorAll('#rows .entry')]
+ const unit=get('unit18'),reset=get('reset18'),find=get('find')
+ let selected=''
+ function apply(){
+  const q=find.value.trim().toLowerCase(),status=get('filter').value
+  for(const row of items){
+   const match=selected ? row.querySelector('b').textContent===selected : row.firstElementChild.textContent.toLowerCase().includes(q)
+   row.hidden=!match || (!!status && row.lastElementChild.textContent!==status)
+  }
+  const n=items.filter(r=>!r.hidden).length
+  const msg=get('notice18')
+  msg.textContent=n?n+' of '+items.length+' records shown':'No matching records. Clear the filters to see all recent records.'
+  get('matches').textContent=msg.textContent;get('matches').hidden=n===items.length
+  reset.hidden=!(q||status||selected)
+  chart18.replaceChildren()
+  const count=unit.value==='count',totals=cropTotals(items,count)
+  for(const [crop,value] of totals){
+   const btn=document.createElement('button')
+   btn.type='button';btn.className='barData'
+   const [name,track,fill,num]=Array.from({length:4},()=>document.createElement('span'))
+   name.textContent=crop;track.className='barTrack';track.append(fill)
+   fill.style.width=(100*value/(totals[0][1]||1))+'%'
+   num.className='barValue';num.textContent=value.toLocaleString()+(count?'':' kg')
+   btn.append(name,track,num)
+   btn.onclick=()=>{selected=crop;find.value=crop;apply();location.hash='records';find.focus()}
+   chart18.append(btn)
+  }
+ }
+ if(items.length){
+  const filter=get('filter'),sort=get('sort')
+  for(const state of new Set(items.map(r=>r.lastElementChild.textContent)))filter.add(new Option(state,state))
+  if([...filter.options].slice(1).some(o=>o.text.startsWith('Due '))){filter.options[0].text='All deadlines';filter.setAttribute('aria-label','Filter by deadline')}
+  find.oninput=()=>{selected='';apply()}
+  filter.onchange=unit.onchange=apply
+  reset.onclick=()=>{selected=find.value=filter.value='';apply();unit.focus()}
+  sort.onclick=()=>{items.reverse();get('rows').append(...items);sort.textContent=sort.textContent==='Newest ↓'?'Oldest ↑':'Newest ↓'}
+  document.querySelector('.tools').hidden=false
+  apply()
+ }else{
+  unit.hidden=reset.hidden=true
+  get('notice18').textContent='Your first record will appear here. Use '+get('marketLink').textContent+' to get started.'
+  get('scope18').hidden=true
+ }
+}
+</script></body></html>

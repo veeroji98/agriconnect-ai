@@ -1,0 +1,99 @@
+(kc) {
+    reverse_proxy 127.0.0.1:18182 {
+        transport http {
+            versions 1.1
+            dial_timeout 4s
+            response_header_timeout 40s
+            keepalive off
+        }
+        header_up Host auth.agriconnectai.com
+        header_up X-Forwarded-Host auth.agriconnectai.com
+        header_up X-Forwarded-Proto https
+        header_up X-Forwarded-Port 443
+        header_up -Forwarded
+        header_up -X-Forwarded-Prefix
+    }
+}
+https://app.agriconnectai.com {
+    header -Server
+    request_body {
+        max_size 128KB
+    }
+    redir / /join/ 302
+    handle /join/* {
+        request_body {
+            max_size 2KB
+        }
+        reverse_proxy 127.0.0.1:18360 {
+            header_up X-Join-IP {remote_host}
+            header_up -Authorization
+        }
+    }
+    handle {
+        respond 404
+    }
+}
+https://auth.agriconnectai.com {
+    header -Server
+    request_body {
+        max_size 32KB
+    }
+    @member0 {
+        path /realms/agri-members/protocol/openid-connect/auth
+        method GET
+        query client_id=agri-member
+    }
+    handle @member0 {
+        rewrite * /realms/agri-members/protocol/openid-connect/auth
+        reverse_proxy 127.0.0.1:18182 {
+            header_up Host auth.agriconnectai.com
+            header_up -Authorization
+            header_up -Forwarded
+            header_up -X-Forwarded-Prefix
+            header_down Set-Cookie "$" "; Secure"
+            header_down Cache-Control "no-store"
+        }
+    }
+    @member1 {
+        path /realms/agri-members/login-actions/authenticate
+        method POST
+        query client_id=agri-member
+    }
+    handle @member1 {
+        rewrite * /realms/agri-members/login-actions/authenticate
+        reverse_proxy 127.0.0.1:18182 {
+            header_up Host auth.agriconnectai.com
+            header_up -Authorization
+            header_up -Forwarded
+            header_up -X-Forwarded-Prefix
+            header_down Set-Cookie "$" "; Secure"
+            header_down Cache-Control "no-store"
+        }
+    }
+    @member2 {
+        path /realms/agri-members/login-actions/restart
+        method GET
+        query client_id=agri-member
+    }
+    handle @member2 {
+        rewrite * /realms/agri-members/login-actions/restart
+        reverse_proxy 127.0.0.1:18182 {
+            header_up Host auth.agriconnectai.com
+            header_up -Authorization
+            header_up -Forwarded
+            header_up -X-Forwarded-Prefix
+            header_down Set-Cookie "$" "; Secure"
+            header_down Cache-Control "no-store"
+        }
+    }
+    @login {
+        method GET POST HEAD
+        path /resources/*
+    }
+    handle @login {
+        import kc
+    }
+    handle {
+        respond 404
+    }
+}

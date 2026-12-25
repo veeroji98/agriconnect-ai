@@ -1,0 +1,246 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "AgriConnect V22.8 Mumbai timed demo monitoring only",
+  "Parameters": {
+    "AlertEmail": {
+      "Type": "String",
+      "NoEcho": true,
+      "AllowedPattern": "[^@,\\s]+@[^@,\\s]+\\.[^@,\\s]+"
+    }
+  },
+  "Resources": {
+    "Heartbeat": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Name": "/agriconnect/monitor228/heartbeat",
+        "Type": "String",
+        "Tier": "Standard",
+        "Value": "{}"
+      }
+    },
+    "State": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Name": "/agriconnect/monitor228/state",
+        "Type": "String",
+        "Tier": "Standard",
+        "Value": "{\"mode\":\"pending\",\"at\":0}"
+      }
+    },
+    "HostReporter": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "Roles": [
+          "AgriConnectRuntime218-Role-pi5UdxM98eWw"
+        ],
+        "PolicyName": "AgriConnectHeartbeat228",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "ssm:PutParameter",
+              "Resource": "arn:aws:ssm:ap-south-1:965952693857:parameter/agriconnect/monitor228/heartbeat"
+            },
+            {
+              "Effect": "Allow",
+              "Action": "ssm:GetParameter",
+              "Resource": "arn:aws:ssm:ap-south-1:965952693857:parameter/agriconnect/monitor228/state"
+            }
+          ]
+        }
+      }
+    },
+    "Alerts": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "DisplayName": "AgriConnect"
+      }
+    },
+    "Inbox": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "Protocol": "email",
+        "Endpoint": {
+          "Ref": "AlertEmail"
+        },
+        "TopicArn": {
+          "Ref": "Alerts"
+        }
+      }
+    },
+    "Logs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/AgriConnectObserver228",
+        "RetentionInDays": 7
+      }
+    },
+    "ObserverRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Observe228",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "ec2:DescribeInstances",
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "ssm:GetParameters",
+                  "Resource": [
+                    "arn:aws:ssm:ap-south-1:965952693857:parameter/agriconnect/monitor228/state",
+                    "arn:aws:ssm:ap-south-1:965952693857:parameter/agriconnect/monitor228/heartbeat"
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "ssm:PutParameter",
+                  "Resource": "arn:aws:ssm:ap-south-1:965952693857:parameter/agriconnect/monitor228/state"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "sns:Publish",
+                  "Resource": {
+                    "Ref": "Alerts"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Logs",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Observer": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "AgriConnectObserver228",
+        "Role": {
+          "Fn::GetAtt": [
+            "ObserverRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "\"\"\"CloudFormation inline Lambda. No credentials, response bodies or addresses in alerts.\"\"\"\nimport os,time,json,http.client,secrets,urllib.parse\nfrom datetime import datetime\ninstance='i-0bd3d7e64af4bfc5d'\nbeat='/agriconnect/monitor228/heartbeat'\nstate='/agriconnect/monitor228/state'\ndomain='agriconnectai.com'\nallowed=set('cpu memory disk resources container-inventory postgres redis kafka keycloak startup shutdown-timer backup agri-db agri210b-keycloak agri224-db agri224-keycloak'.split())|{'agri219-'+s for s in 'api inventory payment orders gateway relay consumer analytics broker redis'.split()}\ndef routes():\n    query=urllib.parse.urlencode(dict(client_id='agri-browser',response_type='code',scope='openid',redirect_uri='https://app.agriconnectai.com/auth/callback',prompt='login',nonce=secrets.token_urlsafe(24),state=secrets.token_urlsafe(24),code_challenge=secrets.token_urlsafe(32),code_challenge_method='S256'))\n    errors=[]\n    for label,host,path,status,marker in [\n        ('homepage',domain,'/',200,b'https://app.agriconnectai.com/auth/'),\n        ('portal','app.'+domain,'/auth/',200,b'V22.4'),\n        ('access','app.'+domain,'/auth/history',401,b''),\n        ('admin','auth.'+domain,'/admin/',404,b''),\n        ('login','auth.'+domain,'/realms/agri-demo/protocol/openid-connect/auth?'+query,200,b'kc-form-login')]:\n        c=http.client.HTTPSConnection(host,timeout=5)\n        try:\n            c.request('GET',path)\n            r=c.getresponse()\n            if r.status!=status or marker not in r.read(500000):errors.append(label)\n        except Exception:errors.append(label)\n        finally:c.close()\n    return errors\ndef evaluate(inst,heartbeat,now):\n    if inst['State']['Name']!='running':return 'off',[]\n    launched=inst['LaunchTime'].timestamp()\n    if now-launched<900:return 'warming',[]\n    errors=[]\n    try:\n        stamp=heartbeat['LastModifiedDate'].timestamp()\n        data=json.loads(heartbeat['Value'])\n        if stamp<launched or not 0<=now-stamp<=600:errors.append('heartbeat')\n        elif data['uptime']<900 and now-stamp+data['uptime']<900:return 'warming',[]\n        elif not isinstance(data['failed'],list) or not set(data['failed'])<=allowed:errors.append('invalid-sample')\n        else:errors.extend(data['failed'])\n    except Exception:errors.append('heartbeat')\n    errors+=routes()\n    return ('fault' if errors else 'healthy'),sorted(set(errors))\ndef advance(old,mode,bad,now):\n    active=old.get('active',False)\n    notice=''\n    if mode in ('off','warming'):active=False\n    elif mode=='healthy':\n        if active:notice='RECOVERED'\n        active=False\n    elif old.get('mode')=='fault' and 180<=now-old.get('at',0)<=720:\n        if not active:notice='ALERT'\n        active=True\n    return dict(at=now,mode=mode,bad=bad,active=active),notice\ndef handler(event,context):\n    import boto3\n    from botocore.config import Config\n    cfg=Config(connect_timeout=3,read_timeout=6,retries={'total_max_attempts':2})\n    def client(n):return boto3.client(n,config=cfg)\n    def notify(title,body):\n        client('sns').publish(TopicArn=os.environ['TOPIC'],Subject='AgriConnect V22.8 '+title,Message=body)\n    if event.get('test') is True:\n        notify('TEST','Manual delivery check from the Mumbai demo monitor. No service changes.')\n        return 'Test accepted by SNS. Confirm receipt in your inbox.'\n    ssm=client('ssm')\n    inst=client('ec2').describe_instances(InstanceIds=[instance])['Reservations'][0]['Instances'][0]\n    result=ssm.get_parameters(Names=[beat,state])\n    params={p['Name']:p for p in result['Parameters']}\n    old=json.loads(params[state]['Value'])\n    now=int(time.time())\n    mode,bad=evaluate(inst,params.get(beat),now)\n    launch=int(inst['LaunchTime'].timestamp())\n    if mode=='off' and old.get('mode')=='off':return 'off'\n    if old.get('launch')!=launch:old={}\n    if mode=='fault' and now-old.get('at',0)<180 and old.get('mode')=='fault':return old\n    update,title=advance(old,mode,bad,now)\n    update['launch']=launch\n    if title:\n        notify(title,'Mumbai demo checks: '+(', '.join(bad) or 'healthy')+'. Run bash monitor-v228/run.sh verify on your Mac. No automatic restart.')\n    ssm.put_parameter(Name=state,Type='String',Tier='Standard',Overwrite=True,Value=json.dumps(update))\n    return update\n"
+        },
+        "Handler": "index.handler",
+        "Runtime": "python3.12",
+        "MemorySize": 192,
+        "Timeout": 90,
+        "Environment": {
+          "Variables": {
+            "TOPIC": {
+              "Ref": "Alerts"
+            }
+          }
+        }
+      }
+    },
+    "Clock": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "ScheduleExpression": "rate(5 minutes)",
+        "State": "ENABLED",
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "Observer",
+                "Arn"
+              ]
+            },
+            "Id": "Observe228",
+            "RetryPolicy": {
+              "MaximumRetryAttempts": 0
+            }
+          }
+        ]
+      },
+      "DependsOn": [
+        "State",
+        "Heartbeat"
+      ]
+    },
+    "Invoke": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "Observer"
+        },
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "Clock",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "ObserverErrors": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmDescription": "Monitoring function failed repeatedly. Inspect the observer.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 2,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "Observer"
+            }
+          }
+        ],
+        "AlarmActions": [
+          {
+            "Ref": "Alerts"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "MonitorFunction": {
+      "Value": {
+        "Ref": "Observer"
+      }
+    }
+  }
+}

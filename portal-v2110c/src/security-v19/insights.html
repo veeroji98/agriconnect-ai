@@ -1,0 +1,1236 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crop intelligence | AgriConnect AI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1190px;padding:0 24px 46px;color:#133e32;background:#f7f7ef;font:15px/1.5 system-ui}nav,header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:19px 0;border-bottom:1px solid #ccd8cc}a{color:inherit;margin-right:14px}h1,h2{font:normal 44px Georgia;margin:14px 0 6px}h2{font-size:26px}p{margin:6px 0 12px}small,label{display:block;font-size:13px;color:#446459}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cbd6ca;border-radius:8px;padding:9px;width:100%;min-width:0}button{width:auto;cursor:pointer;font-weight:650}button.primary{background:#0d503d;color:white;padding:11px 23px}button:hover{box-shadow:0 0 0 2px #76ad8b}header{margin:14px 0}.badge{background:#ffe9bd;border-radius:20px;padding:6px 14px;font-size:13px;color:#74400a}.panel,article{padding:18px;background:white;border-radius:15px;border:1px solid #dde4d8;margin-top:12px}.hero{background:#103f33;color:white;padding:22px;border-radius:16px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hero .grid{grid-template-columns:repeat(4,1fr)}.hero b{font-size:24px;display:block}.hero small{color:#c7e3d9}.bar{display:flex;overflow:hidden;border-radius:7px;background:#50766b;height:20px;margin:20px 0 10px}.key{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}i{display:inline-block;border-radius:50%;height:10px;width:10px;margin-right:6px}.warn,#msg{color:#974318;font-weight:600}article{min-width:0;overflow-wrap:anywhere}article strong{font-size:20px}article .grid{grid-template-columns:1fr 1fr}input[type=checkbox]{width:auto}summary{cursor:pointer;font-weight:600}hr{border:0;border-top:1px solid #dde4d8;margin:14px 0}.fit{margin:12px 0}.num{font-size:16px;font-weight:650}#out{margin-top:16px}[hidden]{display:none!important} @media(max-width:760px){body{padding:0 12px 30px}.grid{grid-template-columns:1fr}.hero .grid,.panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero b{font-size:18px}h1{font-size:36px}.key{gap:10px}nav a{font-size:13px}}@media print{nav,button,#msg{display:none}article,.hero{break-inside:avoid}.hero,.hero small{color:#123;background:white}}
+.cmp{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:6px;padding:10px 6px;border-bottom:1px solid #dce6dd;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.cmp>:first-child{text-align:left}.cmphead{background:#164d37;color:white;border-radius:9px 9px 0 0}@media(max-width:600px){.cmp{grid-template-columns:repeat(3,1fr);padding:7px 2px;font-size:12px}.cmp>:first-child{grid-column:1/-1;font-weight:bold}.cmp>:nth-child(2){text-align:left}.cmphead>:first-child{display:none}}
+</style>
+<style>
+.tabs{display:flex;gap:6px;margin:20px 0;flex-wrap:wrap}.tabs button{border-radius:24px;padding:10px 18px}.tabs [aria-pressed=true]{background:#144e3b;color:white}.panel .grid>*,.grid>label{min-width:0}nav b{font-size:20px}.group{display:flex;gap:14px;align-items:end;flex-wrap:wrap}.group label{flex:1;min-width:132px}label select,label input{margin-top:6px}.hero{margin:18px 0}.pair{display:grid;grid-template-columns:92px 1fr 100px 100px;align-items:center;gap:14px;border-top:1px solid #e0e6d8;padding:10px 0;font-variant-numeric:tabular-nums;font-size:14px}.pair span:nth-last-child(-n+2){text-align:right}.pair i{display:block;height:8px;margin:3px 0;border-radius:0 6px 6px 0}.m{background:#147255}.s{background:#e5a034}.legend{display:flex;align-items:center;gap:8px;font-size:13px}.legend i{margin-left:6px}.panel h2{margin:0 0 10px}.money{font:28px Georgia;display:block;margin:10px 0}.explain{border-left:4px solid #c89340;padding-left:12px;margin:20px 0}#diff{margin-top:15px;font-weight:600}#quotes article{margin-top:0;background:#f6f7f1}#quotes{margin-top:18px}.group select{width:100%}.pair:first-child{border:0}#curve{margin-top:12px}#regional .panel .grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}@media(max-width:650px){.tabs button{font-size:13px;padding:9px}.pair{grid-template-columns:78px 1fr 55px 55px;gap:6px;font-size:12px}.badge{white-space:normal}.legend{flex-wrap:wrap}.panel{padding:13px}.hero{padding:14px}.grid article .grid{grid-template-columns:1fr}.hero .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media print{.tabs,nav{display:none}}
+.duo{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.duo article{background:#f6f8f1}.histline{display:grid;grid-template-columns:90px 1fr 85px;align-items:center;gap:8px;font-size:13px;padding:7px 0}.histline b{text-align:right}.histline i{display:block;height:10px;border-radius:0 4px 4px 0}.origin{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #dce3d9;padding:10px 0;margin-top:8px}.origin b{white-space:nowrap}details{margin-top:18px}summary{cursor:pointer;font-weight:650}#placeRows{max-height:250px;overflow:auto}@media(max-width:740px){.duo{grid-template-columns:1fr}.hero b{overflow-wrap:anywhere}.histline{grid-template-columns:78px 1fr 69px}}
+</style>
+<style>:root{--ink:#153d32;--pine:#105b46;--paper:#f5f7f4;--line:#dfe7df;--rail:232px}
+body{background:var(--paper);font:15px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+body.workspace{max-width:none;padding:0 0 40px var(--rail);margin:0}
+.workspace main,.workspace footer,.workspace>header>nav,.workspace>.desk{width:min(1240px,94%);margin:0 auto}
+.workspace main,.workspace>.desk{padding-top:24px}
+.workspace footer{padding:26px 0 0}
+.rail{display:none}
+.workspace .rail{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:#fff;width:var(--rail);border-right:1px solid var(--line);z-index:9;padding:24px 14px;overflow-y:auto;gap:4px}
+.rail .identity,.rail a,.rail button,.rail .where{display:flex;align-items:center;gap:12px;text-decoration:none;color:#435b52;font-family:inherit;letter-spacing:0;margin:0}
+.rail .identity{color:#103d32;font-size:20px;font-weight:750;letter-spacing:-.8px;padding:0 7px 18px;gap:7px}
+.rail .identity span{color:#588239}
+.rail a,.rail button,.rail .where{padding:11px 12px;border:0;background:none;font-size:14px;font-weight:550;line-height:1.35;border-radius:9px;text-align:left;white-space:normal;min-height:42px;width:100%;box-sizing:border-box;cursor:pointer}
+.rail a:hover,.rail button:hover{background:#eef6ed;color:#144633}
+.rail [aria-current=page],.rail button[aria-pressed=true]{background:#e1f1e6;color:#0c583b;font-weight:700}
+.rail svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail .identity svg{width:30px;height:30px;stroke:none}
+.rail .category{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#61786d;margin:20px 12px 6px}
+.rail .tabs{display:contents}
+.rail .foot{margin-top:auto;padding:24px 12px 0;font-size:12px;color:#60736a}
+.workspace>header{background:#fff;border-bottom:1px solid var(--line);padding:0;margin:0}
+.workspace>header>nav{padding:0;min-height:70px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-start}
+.workspace>header .brand{display:none}
+.workspace>header>nav .crumb{margin-right:auto;font-size:14px;font-weight:600}
+.workspace>header>nav .crumb span{color:#688075;font-weight:400}
+.workspace>header>nav a{margin:0;color:var(--pine);font-weight:650;font-size:14px;text-decoration:none}
+.workspace>header>nav button{border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);padding:8px 12px;min-height:38px}
+.workspace .hero{border-radius:18px}
+.workspace .grid>*{min-width:0}
+.workspace .scene{max-width:62%}
+.workspace .hero h2{font-size:clamp(32px,3.4vw,48px)}
+.workspace .entry span,.workspace .metrics,.workspace .barValue{font-variant-numeric:tabular-nums}
+.workspace .hero p{max-width:53%}
+.workspace .hero .metrics{position:relative;gap:22px}
+.workspace .hero .metrics div+div{padding-left:22px}
+.workspace .jump{font-size:13px}
+.workspace .left,.workspace aside{min-width:0}
+.workspace .owned,.workspace #market,.workspace #orders,.workspace .drafts,.workspace .panel,.workspace .overviewCard{border-radius:16px;border:1px solid var(--line);background:#fff;padding:22px;box-shadow:0 2px 5px #12372904}
+.workspace .overviewCard{margin-bottom:18px}
+.workspace #orders{max-height:470px}
+.workspace .bar{flex-wrap:wrap}
+.workspace .bar button{font-size:13px}
+.workspace .tools{flex-wrap:wrap}
+.workspace .tools input{min-width:120px}
+.workspace .metrics div{min-width:0;overflow-wrap:anywhere}
+.workspace .drafts,.workspace #market,.workspace .owned,.workspace #orders{scroll-margin-top:14px}
+.workspace .barData{display:grid;grid-template-columns:minmax(80px,1fr) minmax(60px,1.6fr) minmax(74px,auto);align-items:center;gap:12px;width:100%;border:0;padding:7px 3px;background:none;font-size:14px;font-weight:550;text-align:left;min-height:40px}
+.workspace .barData:hover{background:#f3f8ef}
+.barData span{overflow-wrap:anywhere}
+.barTrack{height:12px;border-radius:4px;background:#edf1eb;overflow:hidden}
+.barTrack span{display:block;height:100%;border-radius:4px;background:#248062}
+.barData:nth-child(2) .barTrack span{background:#70a655}
+.barData:nth-child(3) .barTrack span{background:#d59b3a}
+.barValue{text-align:right}
+.workspace .barData:focus-visible,.workspace button:focus-visible,.workspace a:focus-visible{outline:3px solid #c78b22;outline-offset:2px}
+.workspace .desk>section{scroll-margin-top:12px}
+.workspace .desk>header{padding:0;border:0;background:transparent}
+.workspace .desk>header h1{font:normal clamp(32px,4vw,42px)/1.2 Georgia;margin:0}
+.workspace .desk>header p{margin:6px 0 16px}
+.workspace :is(button,input,select){max-width:100%}
+.workspace .desk .line{flex-wrap:wrap}
+.workspace :is(article,.panel,.drafts,aside){overflow-wrap:anywhere}
+.workspace .desk .hero h2{font-size:24px}
+.workspace .desk .hero p{max-width:none}
+.desktopOnly{display:flex}
+#menu18,.login .crumb,.personal .crumb{display:none}
+@media(min-width:961px) and (max-width:1210px){
+.workspace main .grid{grid-template-columns:minmax(0,1fr) 282px;gap:14px}
+.workspace .scene{right:-85px}
+.workspace main .hero{padding:24px}
+.workspace .metrics{font-size:13px}
+.workspace .desk .hero .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:960px){
+body.workspace{padding-left:0}
+.workspace #menu18{display:block}
+.workspace .rail{display:none;top:64px;bottom:auto;width:100%;max-height:calc(100dvh - 64px);padding:10px 16px 20px;box-shadow:0 12px 18px #142d221c}
+.workspace.menuOpen .rail{display:flex}
+.workspace .rail .identity,.workspace .rail .foot{display:none}
+.workspace>header>nav{min-height:64px;gap:7px;flex-wrap:nowrap}
+.workspace.menuOpen>header{position:sticky;top:0;z-index:10}
+.workspace .crumb span{display:none}
+.workspace .scene{right:-75px}
+.workspace main .grid{grid-template-columns:minmax(0,1fr)}
+.workspace main,.workspace>.desk{padding-top:16px}
+}
+@media(max-width:650px){
+.workspace .scene{max-width:100%;right:0;height:108px;opacity:1}
+.workspace main .hero{padding:22px 16px 105px}
+.workspace .hero p{max-width:none}
+.workspace .hero .metrics{gap:6px}
+.workspace .hero .metrics div+div{padding-left:9px}
+.workspace .owned,.workspace #market,.workspace #orders,.workspace .drafts,.workspace .panel,.workspace .overviewCard{padding:15px}
+.workspace main .grid{gap:10px}
+.workspace .barData{font-size:13px;gap:6px}
+.workspace .tools>input{flex-basis:100%}
+.workspace .desk .grid,.workspace .desk .duo{grid-template-columns:minmax(0,1fr)}
+.workspace .desk .hero .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.workspace .desk .group{flex-wrap:wrap}
+.workspace .desk label input,.workspace .desk label select{font-size:16px}
+.workspace>header>nav .crumb{font-size:13px}
+.workspace>header>nav button{font-size:13px;padding:7px 9px}
+.workspace>header>nav h1{font-size:10px;padding:5px 8px}
+.workspace .jump{display:block;margin-left:0!important}
+}
+@media(max-width:460px){.workspace>header>nav .crumb{display:none}.workspace #menu18{margin-right:auto}.workspace .desk .hero .grid{grid-template-columns:minmax(0,1fr)}.workspace .entry{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}}
+@media print{body.workspace{padding:0}.workspace .rail,.workspace>header,.workspace footer,.workspace button{display:none!important}}
+
+.workspace .overviewCard .bar{justify-content:space-between}
+.workspace .overviewCard p{font-size:13px;color:#49675a;margin:8px 0}
+.workspace #reset18{padding:4px 8px;min-height:32px;font-size:13px}
+.workspace>header>nav{border-bottom:0}
+.workspace .rail a span{overflow-wrap:anywhere}
+.workspace .rail .identity span{margin-left:-3px}
+.workspace .rail .tabs button{border-radius:9px}
+.workspace .desk>header{display:flex}
+.workspace .overviewCard select{font-size:14px}
+.workspace .entry b{overflow-wrap:anywhere}
+</style><body class=workspace><div class=rail id=rail18 role=navigation aria-label="Workspace"><div class=identity><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#175841"/><path fill="#d0e89d" d="M18 27Q20 9 30 7Q31 21 21 22L20 29H17Q17 23 13 22Q6 21 6 12Q16 12 18 27"/></svg>AgriConnect <span>AI</span></div><div class=category>Workspace</div><a href="/auth/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard</a><div class=category>Crop intelligence</div><div class=tabs><button data-tab=account aria-pressed=true><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 10v10"/></svg>My orders</button><button data-tab=outlook aria-pressed=false><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-7 4 3 8-10M14 5h7v7"/></svg>Simulated outlook</button><button data-tab=regional><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9h16v12M2 9l3-6h14l3 6zM9 21v-7h6v7"/></svg>Regional markets</button><button data-tab=weather aria-pressed=false><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17a4 4 0 1 1 1-8 6 6 0 0 1 12 2 3 3 0 0 1-1 6zM9 20v2M15 20v2"/></svg>Weather &amp; soil</button><button data-tab=plan><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11Q12 3 21 3Q21 12 12 12M12 17Q3 17 3 8Q12 8 12 17"/></svg>Crop planner</button><button data-tab=advisor aria-pressed=false><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM8 9h8M8 13h4"/></svg>Ask AgriConnect</button><button data-tab=returns aria-pressed=false><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Net returns</button><button data-tab=research aria-pressed=false><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/></svg>Ask with sources</button></div><div class=foot>AgriConnect AI · Local demo<br>Workspace V19</div></div><header><nav><button type=button id=menu18 aria-controls=rail18 aria-expanded=false>☰ Menu</button><div class=crumb><span>AgriConnect / </span>Crop intelligence</div><a href="/auth/">← Dashboard</a></nav></header><div class=desk>
+<header><div><h1>Crop intelligence</h1><p>Compare demand, check market prices and plan a season.</p></div><span class=badge>Local lab · V19</span></header>
+<section id=research hidden><div class=panel>
+<div class=line><h2>Ask with sources</h2><span class=badge id=aiStatus>Local retrieval</span></div>
+<p>Search the AgriConnect guide and the local mandi snapshot. Use Ask AgriConnect for your active plan or order history.</p>
+<div class=group id=ragExamples></div>
+<form id=ragForm style="margin-top:18px">
+<label>Question in English<input id=ragQuestion type=text autocomplete=off required maxlength=360 style="width:100%;font-size:16px" placeholder="How do buyer limits affect split shipments?"></label>
+<label id=optIn hidden><input id=useModel type=checkbox style="width:auto"> Generate a summary with OpenAI for this question. This sends your question and matched sources to OpenAI and may incur API charges. Limits per rolling minute are 3 paid questions per account and 5 across the portal. Each portal launch allows 25 paid questions. Omit personal details.</label>
+<label id=vectorOption hidden><input id=useVectors type=checkbox style="width:auto"> Add semantic search. Sends the question and, when uncached, the built-in guide to OpenAI for embeddings. Additional API charges may apply. Mandi lookups stay exact.</label>
+<div class=line style="margin-top:14px"><button class=primary id=ragRun>Find sources</button><button type=button id=ragClear>Clear</button></div>
+</form>
+<div id=ragAnswer aria-live=polite></div>
+<small>Check the source text before acting. Stored quotes can be outdated. The guide explains the software and does not assess local crop suitability.</small>
+</div></section>
+<section id=returns hidden>
+<div class=panel>
+<div class=line><h2>Where should I sell?</h2><span class=badge>One shipment · 2–8 offers</span></div>
+<p>Compare buyer offers for the same produce, grade and shipment. Enter your own prices or use a matched pair from Ask AgriConnect.</p>
+<p class=explain id=routeSource>Illustrative prices and costs. Replace with actual offers and expenses.</p>
+<form id=routeForm>
+<div class=grid>
+<label>Shipment weight (kg)<input id=loadKg required type=number min=0.01 max=1000000 step=0.01 value=1000></label>
+<label>Production cost for shipment (₹)<input id=growing type=number min=0 max=1000000000 step=0.01 placeholder="Optional"></label>
+</div>
+<label>Target profit for the whole shipment (₹)<input id=profitGoal type=number min=0 max=1000000000 step=0.01 placeholder="Optional"></label>
+<small>To set a profit target, enter production cost too. Use 0 only if the cost is zero.</small>
+<h2>Split shipment (optional)</h2>
+<label>Lot size in whole kg<input id=splitLot type=number min=1 max=1000000 step=1 placeholder="Blank = compare whole shipment"></label>
+<p>Enter a lot size to divide the full shipment into up to 500 equal lots. Each buyer limit applies before spoilage. Manual transport and other charges apply once per buyer used. Calculated freight adjusts to the assigned load. Clear lot size and limits for whole-shipment comparison.</p>
+<div class=duo id=routeFields></div>
+<h2>Additional buyer offers</h2><p>Add up to six more offers for the same shipment. Enter total transport for each additional buyer. Restoring the example or importing a new market pair clears these offers.</p>
+<div class=duo id=extraOffers></div>
+<button type=button id=addOffer>+ Add buyer offer</button>
+<p>Transport and other charges are totals for the entire shipment. Choose a transport method for each route. The selling fee applies to sales after spoilage. Leave production cost blank to compare proceeds only.</p>
+<div class=line><button class=primary>Compare net returns</button><button type=button id=routeDemo>Restore example</button></div>
+</form>
+<div id=routeResults role=status></div>
+</div></section>
+<section id=advisor hidden>
+<div class=panel>
+<div class=line><h2>Ask AgriConnect</h2><span class=badge>Local · English</span></div>
+<p>Ask about one topic at a time. The assistant matches your question to a supported calculation or report. For mandi prices, name one crop and state or ask for the selected mandi price. Other topics use your tab selections.</p>
+<div class=group id=examples></div>
+<form id=askAdvisor style="margin-top:18px">
+<label>Your question<input type=text id=question maxlength=220 required autocomplete=off placeholder="What if prices fall by 20%?" style="width:100%;font-size:16px"></label>
+<div class=line style="margin-top:12px"><button class=primary>Ask</button><button type=button id=clearAnswer>Clear</button></div>
+</form>
+<div id=answer aria-live=polite></div>
+<small>Questions stay in this page. No external chatbot is used. Review local growing conditions and buyer commitments before planting.</small>
+</div></section>
+
+<section id=account>
+<div class=panel>
+<div class=line><h2>My order history</h2><button id=historyRefresh>Refresh orders</button></div>
+<p id=historyMessage role=status></p>
+<div id=historyBody hidden>
+<label style="max-width:360px">Crop<select id=historyCrop></select></label>
+<div id=historyStats></div>
+<p id=weekInfo></p>
+<div class=duo>
+<article><small>Next full week · Estimated deliveries</small><h2 id=forecastTitle></h2><b class=money id=forecastValue></b><p class=explain id=forecastWhy></p><small id=coverageInfo></small><p id=errorInfo></p></article>
+<article><h2>Delivery volume by origin</h2><small>All recorded deliveries by listing location. This is where produce came from, not where the buyer lives.</small><div id=placeRows></div></article>
+</div>
+<h2 style="margin-top:24px">Weekly deliveries</h2><small>Up to 12 complete weeks, starting on Mondays</small><div id=weekBars></div>
+<details><summary>How this estimate works</summary>
+<p>Delivered weight measures fulfilled demand. It misses unmet demand and depends on available stock. The model excludes cancelled orders, the first observed week and the current week. It counts internal weeks with no deliveries as zero and uses up to 52 weeks.</p>
+<p>We compare the last observed week with four- and eight-week averages on four validation weeks, leave a week between selection and testing, and report the next-full-week error over four later weeks. No estimate appears if the most recent four completed weeks were empty. Stale or incomplete records can skew the result.</p>
+<p>Below baseline means the selected method had more error than the last observed week. High recent error means average error exceeded half the recent average volume. Even a lower error leaves limited evidence with four tests.</p></details>
+</div></div></section>
+<section id=outlook hidden>
+<div class=panel>
+<h2>Buyer demand and offered supply</h2>
+<p class=explain><b>Synthetic demonstration.</b> These models use simulated trading histories. The dates come from your stored forecast. The values do not represent confirmed purchases or a forecast for your district.</p>
+<div class=group><label>Crop<select id=product></select></label><label>Forecast horizon<select id=period><option value=Monthly>12 months</option><option value=Weekly>4 weeks</option></select></label></div>
+<div id=summary aria-live=polite>Loading model results…</div>
+<div class=legend><i class=m></i>Buyer demand (kg)<i class=s></i>Offered supply (kg)</div>
+<div id=curve></div><p id=reason></p><small id=models></small></div></section>
+<section id=regional hidden>
+<div class=panel><h2>Regional prices</h2><div class=group><label>State<select id=region></select></label><label>Commodity<select id=commodity></select></label></div>
+<p id=source></p><div id=quotes class=grid></div>
+<p class=explain>Each price is a market observation in rupees per kg. Compare the date, grade and variety. These prices do not measure local demand.</p></div>
+<div class=panel><h2>Local buyer coverage</h2><p>Use your own figures for the selected state and commodity over the same period. Changing either selection clears the inputs.</p>
+<div class=group><label>Buyer commitments (kg)<input type=number min=0 max=100000000 id=buyers></label><label>Available stock (kg)<input type=number min=0 max=100000000 id=stock></label></div><div id=diff aria-live=polite></div></div></section>
+<section id=weather hidden>
+<div class=panel>
+<div class=line><h2>Field weather</h2><span class=badge>India · Local time</span></div>
+<p>Enter a nearby point or village centre. Load weather sends the coordinates and dates to Open-Meteo. Your profile, soil inputs and account credentials stay out of these requests.</p>
+<div class=group>
+<label>Latitude °N<input id=lat type=number min=6 max=38 step=any required placeholder="e.g. 16"></label>
+<label>Longitude °E<input id=lon type=number min=68 max=98 step=any required placeholder="e.g. 80"></label>
+<label>Season start<select id=startMonth></select></label>
+<label>Whole months<input id=months type=number min=1 max=12 required value=4></label>
+<button type=button id=loadWeather class=primary>Load weather</button>
+</div>
+<p id=wxMsg role=status></p>
+<div class=duo>
+<article><small>MODEL FORECAST</small><h2>Next seven days</h2><div id=seven>Load a location to see daily temperatures and precipitation.</div></article>
+<article><small>ERA5 REANALYSIS</small><h2>Five past seasons</h2><div id=past>Compare the same calendar months across five years.</div></article>
+</div>
+<p class=explain>Precipitation totals are in mm. Historical estimates represent a grid cell. They cannot predict the next season or tell you when to sow.</p>
+<small>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · ERA5 via Copernicus/ECMWF · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Totals and medians calculated locally.</small>
+</div>
+<div class=panel>
+<h2>Seasonal water balance</h2>
+<p>Choose one of the three crops in Crop planner. Enter locally validated values. Leave the weather lookup blank to run a manual scenario.</p>
+<div class=grid>
+<label>Planner crop<select id=wxCrop></select></label>
+<label>Seasonal precipitation (mm)<input id=rain type=number required min=0 max=20000 step=any></label>
+<label>Crop water requirement (mm)<input id=need type=number required min=1 max=5000 step=any></label>
+<label>Effective share of rain (%)<input id=effective type=number required min=0 max=100 step=any></label>
+<label>Irrigation efficiency (%)<input id=efficiency type=number required min=1 max=100 step=any></label>
+<label>Area to check (acres)<input id=wxArea type=number required min=1 max=60></label>
+</div>
+<p id=rainLabel>Manual precipitation assumption</p>
+<h2>Soil and field checks</h2>
+<div class=grid>
+<label>Measured soil pH<input id=ph type=number min=0 max=14 step=any></label>
+<label>Crop minimum pH<input id=phLo type=number min=0 max=14 step=any></label>
+<label>Crop maximum pH<input id=phHi type=number min=0 max=14 step=any></label>
+<label>Drainage for this crop<select id=drain><option>Unknown</option><option>Suitable</option><option>Unsuitable</option></select></label>
+<label>Irrigation water quality<select id=quality><option>Unknown</option><option>Suitable</option><option>Unsuitable</option></select></label>
+</div>
+<p id=site></p>
+<small>The simplified balance excludes stored soil water and rainfall timing. A passing pH range alone cannot establish suitability. Confirm drainage, water salinity, seasonal fit and yield assumptions locally.</small>
+<div class=line style="margin-top:16px"><button id=balance>Check water and soil</button><button hidden id=applyWater class=primary>Copy irrigation to crop planner →</button></div>
+<div id=balanceOut role=status></div>
+</div></section>
+<section id=plan hidden><h2>One-season allocation</h2><p>Compare three crops using your land, budget, water and buyer limits. The example starts with hypothetical inputs for 30 acres. Replace them before interpreting the result.</p>
+<form id="farm"><div class="panel"><div class="line"><b>Farm scenario</b><button type="button" id="reset">Reset Vagemadugu demo</button></div>
+<p><small>Use only usable irrigation water. This tool does not assess groundwater salinity, rainfall or agronomic suitability. All example yields, buyer volumes, costs and fit checks are hypothetical.</small></p>
+<div id="fields" class="grid"></div></div>
+<h2>Crop assumptions</h2><small>Enter figures per acre except total buyer quantity. Confirm soil and season fit separately for each crop. Changing a crop clears its inputs.</small>
+<div class="grid" id="options"></div>
+<div class="line" style="margin-top:16px"><button class="primary">Calculate allocation</button><button type="button" id="print" hidden>Print scenario</button></div></form>
+<p id="msg" role="status"></p><div id="out" hidden></div>
+<form id=stressForm class=panel>
+<h2>What if water runs short?</h2>
+<p>Compare the current plan with two drier seasons. Use the extra millimetres each crop needs after accounting for effective rainfall and any surplus. The same extra deficit and irrigation efficiency apply to all three crops.</p>
+<div class=grid>
+<label>Extra deficit, moderate (mm)<input id=loss1 required type=number min=0 max=5000 value=10></label>
+<label>Extra deficit, severe (mm)<input id=loss2 required type=number min=0 max=5000 value=25></label>
+<label>Delivery efficiency (%)<input id=delivery required type=number min=1 max=100 value=80></label>
+<label>Moderate water supply cut (%)<input id=cut1 required type=number min=0 max=100 value=15></label>
+<label>Severe water supply cut (%)<input id=cut2 required type=number min=0 max=100 value=40></label>
+</div>
+<p>Illustrative inputs only. Use zero extra deficit to test a supply cut alone. Each case reallocates land before planting. Prices, yields, costs and buyer limits stay fixed.</p>
+<button class=primary id=compareWater>Compare three plans</button>
+<p id=scStatus role=status></p><div id=scResults></div>
+</form>
+</section></div><script nonce="@NONCE@">
+;(()=>{
+ const menu=document.getElementById('menu18'),rail=document.getElementById('rail18')
+ if(!menu||!rail)return
+ function open(flag){document.body.classList.toggle('menuOpen',flag);menu.setAttribute('aria-expanded',String(flag))}
+ menu.onclick=()=>open(!document.body.classList.contains('menuOpen'))
+ rail.addEventListener('click',e=>{if(e.target.closest('a,button'))open(false)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menuOpen')){open(false);menu.focus()}})
+ document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!rail.contains(e.target))open(false)})
+})()
+;
+
+const demo={"state":"Andhra Pradesh","soil":"Light red","season":"Kharif","acres":30,"budget":600000,"water":3000,"priceDrop":20,"yieldDrop":15,"risk":50,"crops":[
+{"name":"Groundnut","kg":800,"rate":65,"cost":29000,"water":150,"buyer":8000,"fit":true},
+{"name":"Bajra (Pearl Millet/Cumbu)","kg":700,"rate":31,"cost":14000,"water":50,"buyer":10500,"fit":true},
+{"name":"Maize","kg":1800,"rate":23,"cost":30000,"water":400,"buyer":18000,"fit":true}]}
+,names=["Groundnut", "Bajra (Pearl Millet/Cumbu)", "Jowar (Sorghum)", "Maize", "Tomato", "Onion", "Banana", "Mango", "Grapes", "Rice", "Wheat", "Potato", "Green Gram (Moong)(Whole)", "Ragi (Finger Millet)", "Lemon", "Foxtail Millet (Navane)"],$=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-IN',{maximumFractionDigits:2}),rs=n=>'₹'+fmt(n)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const colors=['#9bd895','#f4c46d','#83c2df','#50766b']
+function field(id,label,val,max,min=0){return '<label>'+label+'<input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"></label>'}
+function select(id,label,val,list){return '<label>'+label+'<select id="'+id+'">'+list.map(x=>'<option '+(val===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}
+function init(){
+ $('fields').innerHTML=select('state','State',demo.state,['Andhra Pradesh','Karnataka','Tamil Nadu','Telangana'])+select('soil','Soil',demo.soil,['Light red','Black','Alluvial','Other'])+select('season','Season',demo.season,['Kharif','Rabi','Summer'])+
+ field('acres','Whole acres',30,60,1)+field('budget','Season budget (₹)',600000,1e8)+field('water','Usable irrigation (m³)',3000,1e7)+field('priceDrop','Price decline (%)',20,100)+field('yieldDrop','Yield decline (%)',15,100)+field('risk','Weight on downside (%)',50,100)
+ $('options').innerHTML=demo.crops.map((r,i)=>'<article>'+select('name'+i,'Crop '+(i+1),r.name,names)+'<div class="grid" style="margin-top:10px">'+field('kg'+i,'Yield (kg/ac)',r.kg,1e5,1)+field('rate'+i,'Sale price (₹/kg)',r.rate,1e4,1)+field('cost'+i,'Cost (₹/ac)',r.cost,1e7,1)+field('water'+i,'Water (m³/ac)',r.water,1e5)+field('buyer'+i,'Buyer total (kg)',r.buyer,1e8)+'</div><label class="fit"><input id="fit'+i+'" type="checkbox" checked> Assume fit for soil and season</label></article>').join('')
+}
+let lastAllocation=null,rev=0
+function dirty(){clearScenarios();rev++;$('out').hidden=$('print').hidden=true;$('msg').textContent='Recalculate to update the allocation.'}
+$('farm').oninput=dirty
+$('farm').onchange=e=>{
+ if(['soil','season','state'].includes(e.target.id)) for(let i=0;i<3;i++)$('fit'+i).checked=false
+ if(e.target.id.startsWith('name')){
+ let i=e.target.id.slice(-1);$('fit'+i).checked=false;for(const k of ['kg','rate','cost','water','buyer'])$(k+i).value=''
+ }
+}
+function read(){let d={};for(let k of Object.keys(demo))if(k!=='crops')d[k]=$(k).type==='number'?Number($(k).value):$(k).value
+ d.crops=demo.crops.map((c,i)=>Object.fromEntries(Object.keys(c).map(k=>[k,k==='fit'?$(k+i).checked:k==='name'?$(k+i).value:Number($(k+i).value)])));return d}
+function evidence(r){
+ let q=r.quote,n=r.national[0]
+ return '<hr><b>Market context</b><small>'+(q?esc(q.market)+' · '+esc(q.variety)+' · '+esc(q.grade)+'<br>'+rs(q.price)+'/kg · '+esc(q.date)+(q.age>7?' · Historical':''):'No state quote available')+'</small><p></p><small>'+(n?esc(n.year)+' projected Indian domestic supply for '+esc(n.group)+'<br><b>'+fmt(n.supply)+' thousand tonnes</b><br>'+esc(n.model)+' · data through '+esc(n.cutoff)+' · test MAE '+fmt(n.mae)+' thousand tonnes':'No matching national supply series')+'</small>'
+}
+function exportAllocation(d,z,base){
+ const stamp=new Date().toISOString()
+ const rows=[['Section','Crop','Measure','Unit','Baseline','Current','Change','Exported UTC']]
+ const add=(group,crop,label,unit,a,b)=>{
+  const diff=Number.isFinite(a)&&Number.isFinite(b)?Math.round((b-a)*100)/100:''
+  rows.push([group,crop,label,unit,a,b,diff,stamp])
+ }
+ function fields(group,crop,left,right,spec){
+  for(const [key,label,unit] of spec)add(group,crop,label,unit,left?.[key],right?.[key])
+ }
+ fields('Results','',base?.z,z,[['margin','Base margin','INR'],['stress','Downside margin','INR'],['weighted','Weighted margin','INR'],['cost','Spend','INR'],['water','Water used','m³'],['unused','Unused land','ac']])
+ add('Results','','Allocated land','ac',base?base.d.acres-base.z.unused:null,d.acres-z.unused)
+ fields('Farm','',base?.d,d,[['state','State',''],['soil','Soil',''],['season','Season',''],['acres','Land','ac'],['water','Water available','m³'],['budget','Budget','INR'],['priceDrop','Price decline','%'],['yieldDrop','Yield decline','%'],['risk','Downside weight','%']])
+ const names=new Set([...(base?.d.crops||[]),...d.crops].map(r=>r.name))
+ for(const name of names){
+  const get=list=>list?.find(r=>r.name===name)
+  fields('Allocation',name,base?(get(base.z.rows)||{acres:0,output:0}):null,get(z.rows)||{acres:0,output:0},[['acres','Allocated land','ac'],['output','Output','kg']])
+  fields('Assumption',name,get(base?.d.crops),get(d.crops),[['kg','Yield','kg/ac'],['rate','Sale price','INR/kg'],['cost','Cost','INR/ac'],['water','Water','m³/ac'],['buyer','Buyer limit','kg'],['fit','Assume fit','']])
+ }
+ function cell(v){
+  if(v==null)return ''
+  if(typeof v==='number')return String(v)
+  let s=String(v)
+  if(/^\s*[=+@-]/.test(s))s="'"+s
+  return '"'+s.replaceAll('"','""')+'"'
+ }
+ const data=rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+ const url=URL.createObjectURL(new Blob(['\uFEFF',data],{type:'text/csv;charset=utf-8'}))
+ const link=document.createElement('a')
+ link.href=url;link.download='AgriConnect-'+(base?'comparison':'plan')+'-'+stamp.replace(/[:.]/g,'-')+'.csv'
+ document.body.append(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+
+let pinned=null
+function comparePlans(d,z){
+ const host=document.createElement('div')
+ host.className='panel';host.id='comparison'
+ $('out').prepend(host)
+ function draw(){
+  host.innerHTML='<div class=line><h2>Compare crop plans</h2><button id=pinPlan>'+ (pinned?'Clear baseline':'Pin as baseline')+'</button></div>'+
+ '<p>'+(pinned?'Edit the farm inputs above and calculate again. Changes below are current minus baseline.':'Pin this allocation, then change a farm input and calculate again.')+'</p><small>Only the calculated allocation is compared. Financial stress controls are separate. Resetting the demo or reloading clears the baseline.</small>'
+  $('pinPlan').onclick=()=>{pinned=pinned?null:{d,z};draw()}
+  const button=document.createElement('button')
+  button.id='exportPlan';button.className='primary'
+  button.textContent=pinned?'Export comparison CSV':'Export plan CSV'
+  button.onclick=()=>exportAllocation(d,z,pinned)
+  host.querySelector('.line').append(button)
+  if(!pinned)return
+  const a=pinned.d,b=pinned.z
+  const line=(label,x,y,unit='')=>{
+   const show=n=>(n<0?'−':'')+(unit==='₹'?rs(Math.abs(n)):fmt(Math.abs(n))+unit)
+   return '<div class=cmp><span>'+esc(label)+'</span><span>'+show(x)+'</span><span>'+show(y)+'</span><b>'+(y>x?'+':'')+show(y-x)+'</b></div>'
+  }
+  const acres=(result,name)=>result.rows.find(r=>r.name===name)?.acres||0
+  const crops=[...new Set([...b.rows,...z.rows].map(r=>r.name))]
+  const inputs=r=>[r.state,r.season,r.soil+' soil',r.acres+' ac',fmt(r.water)+' m³',rs(r.budget)].join(' · ')
+  const differences=[]
+  function diff(label,x,y){if(x!==y)differences.push(esc(label)+' · '+esc(String(x))+' → '+esc(String(y)))}
+  for(const [k,v] of Object.entries({state:'State',season:'Season',soil:'Soil',acres:'Acres',budget:'Budget (₹)',water:'Water (m³)',priceDrop:'Price decline (%)',yieldDrop:'Yield decline (%)',risk:'Downside weight (%)'}))diff(v,a[k],d[k])
+  for(const crop of crops){
+   const left=a.crops.find(r=>r.name===crop),right=d.crops.find(r=>r.name===crop)
+   if(!left||!right){differences.push(esc(crop)+(left?' removed':' added'));continue}
+   for(const [k,v] of Object.entries({kg:'kg/ac',rate:'₹/kg',cost:'₹/ac',water:'m³/ac',buyer:'buyer kg',fit:'fit'}))diff(crop+' '+v,left[k],right[k])
+  }
+  const box=document.createElement('div')
+  box.innerHTML='<p><b>Baseline</b> · '+esc(inputs(a))+'<br><b>Current</b> · '+esc(inputs(d))+'</p>'+
+  '<div class="cmp cmphead"><b>Measure</b><b>Baseline</b><b>Current</b><b>Change</b></div>'+
+  line('Base margin',b.margin,z.margin,'₹')+line('Downside margin',b.stress,z.stress,'₹')+
+  line('Spend',b.cost,z.cost,'₹')+line('Water used',b.water,z.water,' m³')+
+  crops.map(name=>line(name,acres(b,name),acres(z,name),' ac')).join('')+
+  line('Unused land',b.unused,z.unused,' ac')+
+  '<p style="margin-top:15px"><b>Changed assumptions</b><br>'+(differences.join('<br>')||'Identical planner inputs')+'</p>'
+  host.append(box)
+ }
+ draw()
+}
+
+function finance(d,z){
+ const root=document.createElement('div')
+ root.className='panel'
+ root.id='financePanel'
+ $('out').prepend(root)
+ const rows=z.rows.filter(r=>r.acres>0).map(r=>({...d.crops.find(c=>c.name===r.name),acres:r.acres}))
+ if(!rows.length){root.textContent='No acres allocated. Allocate at least one acre to test margins.';return}
+ root.innerHTML='<div class=line><h2>Financial stress test</h2><span class=badge>Fixed acreage · '+(d.acres-z.unused)+' ac</span></div>'+
+ '<p>What happens after planting? Change any assumption to see the impact on the same crop mix. These percentages apply equally to all crops.</p>'+
+ '<div class=grid>'+field('fp','Price decline (%)',d.priceDrop,100)+field('fy','Yield decline (%)',d.yieldDrop,100)+field('fc','Cost increase (%)',0,500)+'</div>'+
+ '<div id=financialResult aria-live=polite></div><small>Assumes all harvested output sells. Include labour, transport and other expenses in your cost per acre. The simulation uses whole percentages and rounds displayed values. It does not change the allocation.</small>'
+ function update(){
+  const box=$('financialResult')
+  if(!['fp','fy','fc'].every(id=>$(id).checkValidity())){box.textContent='Enter whole percentages within the allowed ranges. Price and yield declines can reach 100%, and costs can rise by up to 500%.';return}
+  const p=100-$('fp').valueAsNumber,y=100-$('fy').valueAsNumber,c=100+$('fc').valueAsNumber
+  const money=v=>(v<0?'−':'')+rs(Math.abs(v)/10000)
+  let revenue=0,cost=0
+  const cards=rows.map(r=>{
+   const kg=r.kg*r.acres*y
+   const sale=kg*r.rate*p,expense=r.cost*r.acres*c*100
+   revenue+=sale;cost+=expense
+   return '<article><b>'+esc(r.name)+' · '+r.acres+' ac</b><p class=num>'+money(sale-expense)+'</p><small>Harvest '+fmt(kg/100)+' kg · Sale '+rs(r.rate*p/100)+'/kg<br>Break-even price '+(kg?rs(Math.ceil(expense/kg)/100)+'/kg':'unavailable at zero yield')+'</small></article>'
+  }).join('')
+  const net=revenue-cost,room=d.budget*10000-cost
+  const values=[['Sales',money(revenue)],['Expenses',money(cost)],['Scenario margin',money(net)],[room<0?'Budget shortfall':'Budget remaining',money(Math.abs(room))]]
+  box.innerHTML='<div class=hero><div class=grid>'+values.map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('')+'</div></div>'+
+  '<p><b>'+(net<0?'Loss':net===0?'Break-even':'Positive margin')+'</b> · Base margin '+rs(z.margin)+' · Change '+money(net-z.margin*10000)+'</p><div class=grid>'+cards+'</div>'
+ }
+ root.oninput=update
+ update()
+}
+
+function render(d,z){
+ const rows=z.rows.concat({name:'Unallocated',acres:z.unused})
+ let hero='<div class="hero"><div class="grid">'+[['Allocated',d.acres-z.unused+' / '+d.acres+' ac'],['Scenario margin',rs(z.margin)],['Downside margin',rs(z.stress)],['Irrigation used',fmt(z.water)+' m³']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div class="bar">'+rows.map((r,i)=>'<div style="background:'+colors[i]+';width:'+100*r.acres/d.acres+'%"></div>').join('')+'</div><div class="key">'+rows.map((r,i)=>'<span><i style="background:'+colors[i]+'"></i>'+esc(r.name)+' · '+r.acres+' ac</span>').join('')+'</div><hr><small>Spend '+rs(z.cost)+' of '+rs(d.budget)+' · Water remaining '+fmt(d.water-z.water)+' m³ · Weighted margin '+rs(z.weighted)+'</small></div>'
+ $('out').innerHTML='<h2>Scenario results</h2>'+hero+'<div class="grid">'+z.rows.map(r=>'<article><strong>'+esc(r.name)+'</strong><p class="num">'+r.acres+' acres · '+fmt(r.output)+' kg</p><small>Margin per acre '+rs(r.base)+'<br>Downside per acre '+rs(r.stress)+'<br>Break-even '+rs(r.breakEven)+'/kg at base yield<br>Individual cap '+r.limit+' acres</small><p class="warn">'+esc(r.issues.join(' · ')||(r.stress<0?'Loss in downside scenario':''))+'</p>'+evidence(r)+'</article>').join('')+'</div><div class="panel"><b>How the planner chooses</b><p>It compares all whole-acre mixes and maximizes the weighted margin after costs. The downside scenario reduces both yield and price. Total output cannot exceed the buyer quantity you entered. Land may remain unused.</p><small>National projections and a reported state quote are context only. They do not estimate local orders or your harvest price. This scenario is not a planting recommendation. Inputs are not saved.</small></div>'
+ finance(d,z)
+ comparePlans(d,z)
+ lastAllocation={d,z}
+ $('out').hidden=$('print').hidden=false
+}
+async function calc(e){
+ e?.preventDefault();let id=++rev
+ $('out').hidden=$('print').hidden=true
+ try{
+ 
+ 
+ const d=read();if(new Set(d.crops.map(r=>r.name)).size!==3)throw Error('Choose three different crops.')
+ $('msg').textContent='Comparing acreage combinations…'
+ let res=await fetch('/auth/allocate',{method:'POST',headers:{'X-Agri-CSRF':'@CSRF@','Content-Type':'application/json'},body:JSON.stringify(d)})
+ if(!res.ok)throw Error(res.status===401?'Return to your dashboard and sign in again.':'Check the inputs and planner availability.')
+ let data=await res.json();if(id!==rev)return
+ $('msg').textContent='';render(d,data);if(e)$('out').scrollIntoView({behavior:'smooth'})
+ }catch(err){if(id===rev)$('msg').textContent=err.message}
+}
+$('farm').onsubmit=calc;$('reset').onclick=()=>{pinned=null;clearScenarios();$('stressForm').reset();init();calc()};$('print').onclick=()=>window.print()
+init();
+for(const btn of document.querySelectorAll('[data-tab]'))btn.onclick=()=>{
+ window.history.replaceState(null,'','#'+btn.dataset.tab)
+ document.title=btn.textContent+' | AgriConnect AI'
+ window.scrollTo(0,0)
+ for(const b of document.querySelectorAll('[data-tab]')){
+  $(b.dataset.tab).hidden=b!==btn;b.setAttribute('aria-pressed',b===btn?'true':'false')
+ }
+}
+function selectTab18(){
+ const tab=[...document.querySelectorAll('[data-tab]')].find(b=>b.dataset.tab===location.hash.slice(1))
+ if(tab)tab.click()
+}
+window.addEventListener('DOMContentLoaded',selectTab18)
+window.addEventListener('hashchange',selectTab18)
+async function get(path){
+ const res=await fetch('/auth/'+path)
+ if(!res.ok)throw Error('Report unavailable. Return to your dashboard to check the session and gateway.')
+ return (await res.json()).rows
+}
+function choices(id,list){
+ $(id).replaceChildren(...list.map(x=>new Option(x,x)))
+}
+let signals=[],markets=[]
+function chart(){
+ $('curve').replaceChildren();$('reason').textContent=$('models').textContent=''
+ const group=signals.filter(r=>r.crop===$('product').value&&r.frequency===$('period').value)
+ const a=group.find(r=>r.metric==='Buyer demand'),b=group.find(r=>r.metric==='Offered supply')
+ if(!a||!b||!a.future.length||JSON.stringify(a.future)!==JSON.stringify(b.future)||[a,b].some(r=>r.unit!=='kg'||r.forecast.length!==a.future.length||!r.forecast.every(Number.isFinite))){
+ $('summary').textContent='No matching forecast pair for this selection.';return}
+ const sum=v=>v.reduce((x,y)=>x+y,0),d=sum(a.forecast),s=sum(b.forecast),max=Math.max(1,...a.forecast,...b.forecast)
+ const gaps=a.forecast.map((v,i)=>v-b.forecast[i]),peak=Math.max(...gaps),idx=gaps.indexOf(peak)
+ $('summary').innerHTML='<div class=hero><div class=grid>'+[['Period',a.future[0]+' → '+a.future.at(-1)],['Demand',fmt(d)+' kg'],['Supply',fmt(s)+' kg'],[d>=s?'Net shortfall':'Net surplus',fmt(Math.abs(d-s))+' kg']].map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v)+'</b></div>').join('')+'</div></div>'
+ $('curve').innerHTML='<div class=pair><b>Period</b><span></span><span>Demand</span><span>Supply</span></div>'+a.future.map((v,i)=>'<div class=pair><span>'+esc(v)+'</span><div><i class=m style="width:'+100*a.forecast[i]/max+'%"></i><i class=s style="width:'+100*b.forecast[i]/max+'%"></i></div><span>'+fmt(a.forecast[i])+'</span><span>'+fmt(b.forecast[i])+'</span></div>').join('')
+ $('reason').textContent=peak>0?'Largest simulated shortfall in '+a.future[idx]+' · '+fmt(peak)+' kg. The gap is demand minus supply in that period.':'Supply meets or exceeds demand in every simulated period.'
+ $('models').textContent=[a,b].map(r=>r.metric+' · '+r.model+' · test mean absolute error '+fmt(r.test[r.model])+' kg').join('  /  ')
+}
+get('outlook').then(rows=>{
+ signals=rows.filter(r=>r.source==='Synthetic demo');choices('product',[...new Set(signals.map(r=>r.crop))].sort())
+ $('product').onchange=$('period').onchange=chart;chart()
+}).catch(e=>$('summary').textContent=e.message)
+function coverage(){
+ const x=$('buyers'),y=$('stock')
+ if(!x.value||!y.value||!x.checkValidity()||!y.checkValidity()){$('diff').textContent='Enter two nonnegative whole quantities.';return}
+ const gap=Number(x.value)-Number(y.value)
+ $('diff').textContent=$('region').value+' · '+$('commodity').value+' · '+(gap===0?'Exact match':fmt(Math.abs(gap))+' kg '+(gap>0?'still needed':'available beyond commitments'))
+}
+function regional(){
+ $('buyers').value=$('stock').value='';coverage()
+ const all=markets.filter(r=>r.state===$('region').value&&r.crop===$('commodity').value).sort((a,b)=>b.last.localeCompare(a.last))
+ $('source').textContent=all.length?'Latest '+Math.min(6,all.length)+' of '+all.length+' market series · latest quote '+all[0].last:'No matching quotes in the loaded report.'
+ $('quotes').innerHTML=all.slice(0,6).map(r=>'<article><b>'+esc(r.market)+'</b><small>'+esc(r.district)+' · '+esc(r.variety)+' · '+esc(r.grade)+'</small><span class=money>'+rs(r.price/100)+'/kg</span><small>'+esc(r.last)+(Date.now()-Date.parse(r.last)>7*86400000?' · Historical':'')+'</small></article>').join('')
+}
+get('quotes').then(rows=>{
+ markets=rows;choices('region',[...new Set(rows.map(r=>r.state))].sort())
+ function change(){choices('commodity',[...new Set(rows.filter(r=>r.state===$('region').value).map(r=>r.crop))].sort());regional()}
+ $('region').onchange=change;$('commodity').onchange=regional;$('buyers').oninput=$('stock').oninput=coverage;change()
+}).catch(e=>$('source').textContent=e.message)
+
+let accountData
+function showHistory(){
+ const r=accountData.rows[Number($('historyCrop').value)], model=r.model
+ const metric=(title,value)=>'<div><small>'+title+'</small><b>'+fmt(value)+' kg</b></div>'
+ $('historyStats').innerHTML='<div class=hero><div class=grid>'+metric('Ordered · '+r.orders+' orders',r.gross)+metric('Delivered',r.fulfilled)+metric('Still open',r.open)+metric('Cancelled',r.cancelled)+'</div></div>'
+ $('weekInfo').textContent='Week starting '+accountData.current+' (IST) · '+fmt(r.partial)+' kg delivered so far. The current week is excluded from training.'
+ $('forecastTitle').textContent='Week starting '+accountData.target
+ $('forecastValue').textContent=model.reason?'Estimate withheld':fmt(model.estimate)+' kg'
+ $('forecastWhy').textContent=model.reason||((model.window===1?'Last complete week':model.window+'-week moving average')+' · '+model.quality)
+ $('coverageInfo').textContent=model.weeks+' complete weeks · '+model.active+' with deliveries'+(r.missing?' · '+r.missing+' missing delivery dates':'')
+ $('errorInfo').textContent=model.reason?'':('Average absolute error over four test weeks was '+fmt(model.mae)+' kg, compared with '+fmt(model.baseline)+' kg using the last complete week. These are historical errors, not a prediction interval.')
+ const peak=Math.max(1,...r.history.map(t=>t.kg))
+ $('weekBars').innerHTML=r.history.map(t=>'<div class=histline><span>'+esc(t.week)+'</span><div><i class=m style="width:'+100*t.kg/peak+'%"></i></div><b>'+fmt(t.kg)+' kg</b></div>').join('')||'<p>No complete weeks yet.</p>'
+ $('placeRows').innerHTML=r.origins.map(t=>'<div class=origin><span>'+esc(t.name)+'</span><b>'+fmt(t.kg)+' kg</b></div>').join('')||'<p>No deliveries yet.</p>'
+}
+async function historyLoad(){
+ $('historyRefresh').disabled=true
+ $('historyBody').hidden=true
+ $('historyMessage').textContent='Reading account orders…'
+ try{
+  const response=await fetch('/auth/history')
+  if(!response.ok)throw Error(response.status===401?'Session expired. Return to your dashboard and sign in again.':'Order history is unavailable. Check the gateway and try again.')
+  accountData=await response.json()
+  if(!accountData.rows.length){$('historyMessage').textContent='No orders for this account yet. The simulation tab is available separately.';return}
+  const prev=$('historyCrop').selectedOptions[0]?.text
+  $('historyCrop').replaceChildren(...accountData.rows.map((r,i)=>new Option(r.crop,i)))
+  $('historyCrop').value=String(Math.max(0,accountData.rows.findIndex(r=>r.crop===prev)))
+  $('historyCrop').onchange=showHistory
+  showHistory()
+  $('historyMessage').textContent=accountData.role==='Farmer'?'Orders for your listings, including any lab test orders.':'Your purchases, including any lab test orders. Procurement requests are separate.'
+  $('historyBody').hidden=false
+ }catch(e){$('historyMessage').textContent=e.message}
+ finally{$('historyRefresh').disabled=false}
+}
+$('historyRefresh').onclick=historyLoad
+historyLoad()
+;(()=>{
+ const monthNames='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+ $('startMonth').replaceChildren(...monthNames.map((n,i)=>new Option(n,i)))
+ $('startMonth').value='5'
+ const ids=['lat','lon','months','startMonth'], waterIds=['rain','need','effective','efficiency','wxArea']
+ const clean=()=>{$('applyWater').hidden=true;$('balanceOut').replaceChildren()}
+ const n=id=>$(id).valueAsNumber
+ let run=0,source='manual',copy=null,last=''
+ function resetRain(){
+  if(source!=='manual')$('rain').value=''
+  source='manual';$('rainLabel').textContent='Manual precipitation assumption';clean()
+ }
+ function clearWeather(){
+  run++;$('loadWeather').disabled=false;resetRain()
+  $('past').textContent=$('seven').textContent='Load weather to update this location and period.'
+  $('wxMsg').textContent=''
+ }
+ ids.forEach(id=>$(id).addEventListener('input',clearWeather))
+ $('rain').oninput=()=>{source='manual';resetRain()}
+ function field(){
+  const label=$('name'+$('wxCrop').value).value
+  if(label!==last){$('need').value=$('phLo').value=$('phHi').value='';$('drain').selectedIndex=0;last=label}
+  $('site').textContent='Planner inputs · '+$('state').value+' · '+$('season').value+' · '+$('soil').value+' soil · '+fmt(n('water'))+' m³ available across the farm. Confirm the calendar months and location match.'
+  clean()
+ }
+ document.querySelector('[data-tab=weather]').addEventListener('click',()=>{
+  const selected=$('wxCrop').value||'0'
+  $('wxCrop').replaceChildren(...[0,1,2].map(i=>new Option((i+1)+' · '+$('name'+i).value,i)))
+  $('wxCrop').value=selected;field()
+ })
+ $('wxCrop').onchange=field
+ $('weather').addEventListener('input',clean)
+ $('farm').addEventListener('input',clean)
+ const iso=d=>d.toISOString().slice(0,10)
+ function ranges(year,start,count){
+  const endYear=year-1-(start+count>12?1:0)
+  return Array.from({length:5},(_,i)=>{
+   const y=endYear-4+i
+   return [iso(new Date(Date.UTC(y,start,1))),iso(new Date(Date.UTC(y,start+count,0)))]
+  })
+ }
+ function days(start,end){
+  const a=[]
+  for(let t=Date.parse(start);t<=Date.parse(end);t+=86400000)a.push(iso(new Date(t)))
+  return a
+ }
+ async function weatherData(base,params){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000)
+  try{
+   const q=new URLSearchParams({latitude:n('lat').toFixed(2),longitude:n('lon').toFixed(2),timezone:'Asia/Kolkata',...params})
+   const response=await fetch(base+'?'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,redirect:'error'})
+   if(!response.ok)throw Error()
+   const data=await response.json()
+   if(data.daily_units?.precipitation_sum!=='mm'||!Array.isArray(data.daily?.time))throw Error()
+   return data.daily
+  }finally{clearTimeout(timer)}
+ }
+ function forecast(d,today){
+  const dates=days(today,iso(new Date(Date.parse(today)+6*86400000)))
+  let total=0,lines=''
+  for(const day of dates){
+   const i=d.time.indexOf(day),mm=d.precipitation_sum[i],lo=d.temperature_2m_min[i],hi=d.temperature_2m_max[i]
+   if(![mm,lo,hi].every(Number.isFinite)||mm<0||lo>hi)throw Error()
+   total+=mm
+   lines+='<div class=origin><span>'+day.slice(5)+' · '+lo+'–'+hi+' °C</span><b>'+fmt(mm)+' mm</b></div>'
+  }
+  $('seven').innerHTML='<b class=money>'+fmt(total)+' mm total</b><small>Month-day · low–high temperature</small>'+lines
+ }
+ function history(d,periods){
+  const values=new Map(d.time.map((date,i)=>[date,d.precipitation_sum[i]])),totals=[]
+  let html=''
+  for(const [start,end] of periods){
+   const samples=days(start,end).map(k=>values.get(k))
+   const valid=samples.every(v=>Number.isFinite(v)&&v>=0)
+   const sum=valid?samples.reduce((a,b)=>a+b,0):null
+   if(valid)totals.push(sum)
+   html+='<div class=origin><span>'+start.slice(0,7)+' → '+end.slice(0,7)+'</span><b>'+(valid?fmt(sum)+' mm':'Incomplete')+'</b></div>'
+  }
+  $('past').innerHTML=html
+  if(totals.length!==5){$('past').prepend('Median withheld · Missing days');return}
+  const median=totals.sort((a,b)=>a-b)[2]
+  $('past').insertAdjacentHTML('afterbegin','<b class=money>'+fmt(median)+' mm median</b><button id=useMedian>Use median in scenario</button>')
+  $('useMedian').onclick=()=>{
+   $('rain').value=median.toFixed(2);source='archive'
+   $('rainLabel').textContent='Historical median used as an assumption · '+n('lat').toFixed(2)+'°N, '+n('lon').toFixed(2)+'°E'
+   clean();$('rain').focus()
+  }
+ }
+ $('loadWeather').onclick=async()=>{
+  if(!ids.every(id=>$(id).reportValidity()))return
+  clearWeather();const ticket=run
+  const today=iso(new Date(Date.now()+19800000)), periods=ranges(+today.slice(0,4),+$('startMonth').value,n('months'))
+  $('loadWeather').disabled=true;$('wxMsg').textContent='Loading forecasts and historical estimates…'
+  const update=async(id,fetcher,render)=>{
+   try{const data=await fetcher;if(ticket===run)render(data)}
+   catch{if(ticket===run)$(id).textContent='Weather unavailable or incomplete. Retry later or use manual inputs.'}
+  }
+  await Promise.all([
+    update('seven',weatherData('https://api.open-meteo.com/v1/forecast',{daily:'precipitation_sum,temperature_2m_max,temperature_2m_min',forecast_days:7}),d=>forecast(d,today)),
+    update('past',weatherData('https://archive-api.open-meteo.com/v1/archive',{daily:'precipitation_sum',models:'era5',start_date:periods[0][0],end_date:periods[4][1]}),d=>history(d,periods))
+  ])
+  if(ticket===run){$('loadWeather').disabled=false;$('wxMsg').textContent='Requested grid point · '+n('lat').toFixed(2)+'°N, '+n('lon').toFixed(2)+'°E · '+today}
+ }
+ $('balance').onclick=()=>{
+  clean()
+  if(!waterIds.concat(['ph','phLo','phHi','water','acres']).every(id=>$(id).reportValidity()))return
+  if(n('wxArea')>n('acres')){$('balanceOut').textContent='Area exceeds the farm acreage in Crop planner.';return}
+  const gap=Math.max(0,n('need')-n('rain')*n('effective')/100)
+  const per=Math.ceil(gap*4.0468564224*100/n('efficiency')),total=per*n('wxArea')
+  const checked=['ph','phLo','phHi'].every(id=>Number.isFinite(n(id)))
+  const ph=!checked?'pH unconfirmed':n('phLo')>n('phHi')?'Invalid pH range':n('ph')<n('phLo')||n('ph')>n('phHi')?'Outside entered pH range':'Within entered pH range'
+  const sufficient=total<=n('water')
+  $('balanceOut').innerHTML='<div class=hero><div class=grid>'+[['Net deficit',fmt(gap)+' mm'],['Gross irrigation',fmt(per)+' m³/ac'],['Area total',fmt(total)+' m³'],[sufficient?'Water left':'Water short',fmt(Math.abs(n('water')-total))+' m³']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></div>'
+  const p=document.createElement('p')
+  p.textContent=ph+' · Drainage '+$('drain').value+' · Water quality '+$('quality').value+'. '+(sufficient?'Within the farm water budget before other crops.':'The selected area needs more irrigation than the farm budget.')
+  $('balanceOut').append(p)
+  if(per<=100000){copy={i:$('wxCrop').value,per};$('applyWater').hidden=false}
+ }
+ $('applyWater').onclick=()=>{
+  if(!copy||$('applyWater').hidden)return
+  $('water'+copy.i).value=copy.per;$('fit'+copy.i).checked=false
+  dirty();$('msg').textContent='Irrigation copied. Confirm local crop fit separately before calculating.'
+  document.querySelector('[data-tab=plan]').click();$('water'+copy.i).focus()
+ }
+})()
+let scenarioId=0
+function clearScenarios(){
+ scenarioId++
+ $('scResults').replaceChildren()
+ $('scStatus').textContent=''
+ $('compareWater').disabled=false
+}
+$('stressForm').oninput=clearScenarios
+$('stressForm').onsubmit=async e=>{
+ e.preventDefault()
+ clearScenarios()
+ if(!$('farm').reportValidity())return
+ const id=scenarioId,d=read(),val=k=>$(k).valueAsNumber
+ const status=$('scStatus')
+ if(new Set(d.crops.map(c=>c.name)).size!==3){status.textContent='Choose three different crops.';return}
+ if(val('loss1')>val('loss2')||val('cut1')>val('cut2')){
+  status.textContent='Severe reductions must be at least as large as moderate reductions.';return
+ }
+ $('compareWater').disabled=true
+ try{
+  const cases=['Current','Moderate','Severe'].map((label,i)=>{
+   const extra=i?Math.ceil(val('loss'+i)*4.0468564224*100/val('delivery')):0
+   const water=i?Math.floor(d.water*(100-val('cut'+i))/100):d.water
+   const crops=d.crops.map(c=>({...c,water:c.water+extra}))
+   if(crops.some(c=>c.water>100000))throw Error('Water exceeds the planner limit of 100,000 m³/ac.')
+   return {label,extra,plan:{...d,water,crops}}
+  })
+  for(const c of cases){
+   status.textContent='Calculating '+c.label.toLowerCase()+' allocation…'
+   const res=await fetch('/auth/allocate',{method:'POST',headers:{'X-Agri-CSRF':'@CSRF@','Content-Type':'application/json'},body:JSON.stringify(c.plan)})
+   if(!res.ok)throw Error(res.status===401?'Sign in again to compare plans.':'Could not complete comparison. Check the planner inputs.')
+   c.z=await res.json()
+   if(id!==scenarioId)return
+  }
+  const base=cases[0].z
+  $('scResults').innerHTML='<div class=grid>'+cases.map(({label,extra,plan,z})=>{
+   const delta=z.margin-base.margin
+   const missing=Math.max(0,base.water+extra*(d.acres-base.unused)-plan.water)
+   return '<article><strong>'+label+'</strong><p class=num>'+rs(z.margin)+'</p><small>Scenario margin · '+(delta>0?'+':'')+rs(delta)+' vs current</small><p>Downside margin '+rs(z.stress)+'</p><hr>'+
+   z.rows.map((r,i)=>'<p><i style="background:'+colors[i]+'"></i> '+esc(r.name)+' · <b>'+r.acres+' ac</b></p>').join('')+
+   '<b>'+z.unused+' ac unused</b><hr><p>'+fmt(z.water)+' of '+fmt(plan.water)+' m³ used</p><small>Extra irrigation +'+fmt(extra)+' m³/ac</small><p class=warn>Water shortfall if keeping current mix · '+fmt(missing)+' m³</p></article>'
+  }).join('')+'</div>'
+  status.textContent='Three plans compared. Your planner inputs are unchanged.'
+ }catch(err){if(id===scenarioId)status.textContent=err.message}
+ finally{if(id===scenarioId)$('compareWater').disabled=false}
+}
+;(()=>{
+function routeReturns(kg,production,values,goal=null){
+ if(values.length!==2)throw Error('Two routes required.')
+ const rows=offerResults(kg,production,values,goal,true)
+ return {rows,delta:rows[0].net-rows[1].net}
+}
+function offerResults(kg,production,values,goal,comparePair=false){
+ if(goal!==null&&(!Number.isFinite(goal)||goal<0||goal>1e9))throw Error('Enter a valid target profit.')
+ if(goal!==null&&production===null)throw Error('Enter production cost to calculate target profit.')
+ if(!Number.isFinite(kg)||kg<=0||kg>1e6||production!==null&&(!Number.isFinite(production)||production<0||production>1e9) )throw Error('Check shipment inputs.')
+ const paise=v=>Math.round((v+Number.EPSILON)*100)
+ const rows=values.map(({price,transport,other,fee,loss})=>{
+  if(![price,transport,other,fee,loss].every(v=>Number.isFinite(v)&&v>=0)||price>1e6||transport>1e9||other>1e9||fee>100||loss>100)throw Error('Check prices, costs and percentages.')
+  const sold=kg*(100-loss)/100,sales=paise(sold*price),commission=Math.round(sales*fee/100)
+  const expense=commission+paise(transport)+paise(other),net=sales-expense
+  return {sold,sales,commission,expense,net,profit:production===null?null:net-paise(production)}
+ })
+ rows.forEach((r,i)=>{
+  const x=values[i]
+  function minimumBid(goal){
+   const reaches=bid=>{
+    const gross=paise(r.sold*(bid/100))
+    return gross-Math.round(gross*x.fee/100)-paise(x.transport)-paise(x.other)>=goal
+   }
+   let lo=0,hi=100000000
+   if(reaches(0))return 0
+   if(!r.sold||x.fee===100||!reaches(hi))return null
+   while(lo<hi){
+    const mid=Math.floor((lo+hi)/2)
+    if(reaches(mid))hi=mid
+    else lo=mid+1
+   }
+   return lo
+  }
+  r.costBid=minimumBid(production===null?0:paise(production))
+  if(goal!==null){
+   r.goalBid=minimumBid(paise(production)+paise(goal))
+   r.goalGap=r.profit-paise(goal)
+   r.goalFreight=paise(x.transport)+r.goalGap
+  }
+  if(!comparePair)return
+  const target=rows[1-i].net
+  r.matchBid=minimumBid(target)
+  r.freightCap=r.net+paise(x.transport)-target
+  r.buffer=r.net-target
+ })
+ return rows
+}
+function shipmentCsv(plan,offers,names,lot,production,goal,dispatch,stamp){
+ if(!plan.rows||plan.shortage)throw Error('A complete allocation is required.')
+ const header=['Record','Buyer','Lot size kg','Lots','Ship kg']
+ if(!dispatch)header.push('Limit kg','Price INR/kg','Spoilage %','Sell kg','Gross INR','Freight INR','Other INR','Fee INR','Net INR','Production INR','Profit INR','Target INR','Profit minus target INR')
+ header.push('Exported UTC')
+ const rows=[header],sum={weight:0,sold:0,gross:0,freight:0,other:0,fee:0,net:0}
+ const cash=p=>p==null?'':(p/100).toFixed(2)
+ const kg=v=>Number(v.toFixed(4))
+ plan.rows.forEach((r,i)=>{
+  if(dispatch&&!r.weight)return
+  const o=offers[i],line=[r.weight?'Allocated':'Unused',names[i],lot,r.weight/lot,r.weight]
+  sum.weight+=r.weight
+  if(!dispatch){
+   const gross=r.sales,fee=r.commission,freight=Math.round(r.freight*100),other=r.weight?Math.round(o.other*100):0
+   if(gross-freight-other-fee!==r.net)throw Error('Check buyer totals before exporting.')
+   sum.sold+=r.sold;sum.gross+=gross;sum.freight+=freight;sum.other+=other;sum.fee+=fee;sum.net+=r.net
+   line.push(o.cap,o.price,o.loss,kg(r.sold),cash(gross),cash(freight),cash(other),cash(fee),cash(r.net),'','','','')
+  }
+  rows.push([...line,stamp])
+ })
+ const total=['Total','',lot,sum.weight/lot,sum.weight]
+ if(!dispatch){
+  if(sum.net!==plan.net)throw Error('Check shipment totals before exporting.')
+  total.push('','','',kg(sum.sold),cash(sum.gross),cash(sum.freight),cash(sum.other),cash(sum.fee),cash(sum.net),production??'',cash(plan.profit),goal??'',cash(plan.gap))
+ }
+ rows.push([...total,stamp])
+ function encode(v){
+  if(typeof v==='number')return String(v)
+  let s=String(v).replace(/[\r\n\t]/g,' ')
+  if(/^\s*[=+@-]/.test(s)&&!/^-\d+\.\d{2}$/.test(s))s="'"+s
+  return '"'+s.replaceAll('"','""')+'"'
+ }
+ return '\uFEFF'+rows.map(r=>r.map(encode).join(',')).join('\r\n')+'\r\n'
+}
+function shipmentButtons(out,plan,offers,names,lot,production,goal){
+ const note=document.createElement('p')
+ note.textContent='Financial CSV includes all offers and costs. Dispatch CSV includes assigned buyer names and quantities only. Both files are for planning.'
+ out.append(note)
+ for(const dispatch of [false,true]){
+  const button=document.createElement('button')
+  button.type='button';button.textContent=dispatch?'Export dispatch CSV':'Export financial CSV'
+  button.onclick=()=>{
+   try{
+    const stamp=new Date().toISOString()
+    const data=shipmentCsv(plan,offers,names,lot,production,goal,dispatch,stamp)
+    const href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}))
+    const a=document.createElement('a')
+    a.href=href;a.download='AgriConnect-'+(dispatch?'Dispatch':'Financial')+'-'+stamp.replace(/[:.]/g,'-')+'.csv'
+    document.body.append(a);a.click();a.remove()
+    setTimeout(()=>URL.revokeObjectURL(href),30000)
+   }catch(err){note.textContent='Export failed. '+err.message}
+  }
+  out.append(button)
+ }
+}
+function splitPlan(kg,lot,offers,production=null,goal=null){
+ if(!Number.isInteger(kg)||kg<1||kg>1e6||!Number.isInteger(lot)||lot<1||kg%lot||kg/lot>500)throw Error('Use whole kg and a lot size that divides the shipment into 1–500 equal lots.')
+ if(offers.length<2||offers.length>8)throw Error('Use two to eight offers.')
+ if(goal!==null&&production===null)throw Error('Enter production cost to calculate target profit.')
+ const n=kg/lot
+ const caps=offers.map(o=>{
+  if(!Number.isInteger(o.cap)||o.cap<0||o.cap>1e6)throw Error('Enter whole kg for each buyer limit.')
+  return Math.min(n,Math.floor(o.cap/lot))
+ })
+ const shortage=n-caps.reduce((a,b)=>a+b,0)
+ if(shortage>0)return {shortage:shortage*lot}
+ let best=Array(n+1).fill(null);best[0]={net:0,count:0}
+ const history=[]
+ for(const [i,x] of offers.entries()){
+  const opts=[{net:0,sales:0,commission:0,weight:0,freight:0,sold:0}]
+  for(let q=1;q<=caps[i];q++){
+   const weight=q*lot,freight=x.truck?freightCost(weight,x.truck).total:x.transport
+   const {net,sold,sales,commission}=offerResults(weight,null,[{...x,transport:freight}],null)[0]
+   opts.push({net,weight,freight,sold,sales,commission})
+  }
+  const next=Array(n+1).fill(null)
+  for(let used=0;used<=n;used++){
+   const prev=best[used]
+   if(!prev)continue
+   for(let q=0;q<opts.length&&used+q<=n;q++){
+    const net=prev.net+opts[q].net,count=prev.count+(q?1:0),old=next[used+q]
+    if(!old||net>old.net||(net===old.net&&count<old.count))next[used+q]={net,count,q,pick:opts[q]}
+   }
+  }
+  history.push(next);best=next
+ }
+ let k=n
+ const rows=Array(offers.length)
+ for(let i=offers.length-1;i>=0;i--){
+  const step=history[i][k];rows[i]=step.pick;k-=step.q
+ }
+ const net=best[n].net,profit=production===null?null:net-Math.round(production*100)
+ return {rows,net,profit,gap:goal===null?null:profit-Math.round(goal*100)}
+}
+function buyerCap(i){
+ return '<label>Buyer limit for split (kg)<input type=number id="maxBuy'+i+'" min=0 max=1000000 step=1 placeholder="Blank = entire shipment"></label>'
+}
+function rankOffers(kg,production,values,goal=null){
+ if(values.length<2||values.length>8)throw Error('Compare two to eight offers.')
+ const sorted=offerResults(kg,production,values,goal).map((r,index)=>({...r,index})).sort((a,b)=>b.net-a.net||a.index-b.index)
+ let rank=1
+ sorted.forEach((row,i)=>{if(i&&row.net!==sorted[i-1].net)rank=i+1;row.rank=rank})
+ return sorted
+}
+function freightCost(kg,x){
+ const valid=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b
+ if(!valid(kg,.01,1e6)||!valid(x.capacity,1,1e6)||!valid(x.rate,0,1e5)||!valid(x.fixed,0,1e7)||!valid(x.back,0,100))throw Error('Enter shipment weight, capacity, rate, fixed charges and return percentage.')
+ let km=x.km,air=null
+ if(x.mode==='point'){
+  const {lat1,lat2,lon1,lon2,factor}=x
+  if(![lat1,lat2].every(n=>valid(n,-90,90))||![lon1,lon2].every(n=>valid(n,-180,180))||!valid(factor,1,10))throw Error('Check both coordinates and road factor.')
+  const rad=Math.PI/180
+  const h=Math.sin((lat2-lat1)*rad/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin((lon2-lon1)*rad/2)**2
+  air=12742*Math.asin(Math.sqrt(Math.min(1,h)))
+  km=air*factor
+ }else if(x.mode!=='road')throw Error('Choose distance method.')
+ if(!valid(km,.01,40000))throw Error('Enter a positive distance or two distinct points.')
+ const trips=Math.ceil(Math.round(kg*100)/Math.round(x.capacity*100))
+ const total=Math.round(trips*(x.fixed+km*x.rate*(1+x.back/100))*100)/100
+ if(total>1e9)throw Error('Transport exceeds the planner limit.')
+ return {trips,km,air,total}
+}
+function freightFields(i){
+ const num=(k,title,min,max,step='0.01')=>'<label>'+title+'<input required type=number id="'+k+i+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>'
+ return '<label>Transport method<select id="method'+i+'"><option value=manual>Enter total directly</option><option value=road>Known road distance</option><option value=point>Estimate from coordinates</option></select></label>'+
+ '<div id="freight'+i+'" hidden><div id="road'+i+'">'+num('km','One-way road distance (km)',.01,40000)+'</div>'+
+ '<div id="point'+i+'" hidden><small>Coordinates stay on this page. Straight-line distance × your road factor is approximate. Confirm actual road access.</small>'+
+ num('lat1','Farm latitude',-90,90,'any')+num('lon1','Farm longitude',-180,180,'any')+num('lat2','Market latitude',-90,90,'any')+num('lon2','Market longitude',-180,180,'any')+num('factor','Road factor (1 to 10)',1,10)+'</div>'+
+ num('capacity','Vehicle capacity (kg)',1,1e6)+num('rate','Outbound rate (₹/km)',0,1e5)+num('fixed','Fixed charges per trip (₹)',0,1e7)+num('back','Return charge (% of outbound fare)',0,100)+
+ '<small>Enter 0 for no return charge or 100 for the full fare.</small><p role=status id="estimate'+i+'"></p></div>'
+}
+const truckInputs=[null,null],methods=['manual','manual'],manualTotals=['500','2000']
+function updateFreight(i){
+ const mode=$('method'+i).value||'manual',auto=mode!=='manual',cost=$('transport'+i)
+ if(methods[i]==='manual'&&auto)manualTotals[i]=cost.value
+ if(methods[i]!=='manual'&&!auto)cost.value=manualTotals[i]
+ methods[i]=mode
+ cost.readOnly=auto
+ $('freight'+i).hidden=!auto
+ const x={mode}
+ for(const [group,keys] of [['road',['km']],['point',['lat1','lon1','lat2','lon2','factor']],['both',['capacity','rate','fixed','back']]]){
+  if(group!=='both')$(group+i).hidden=mode!==group
+  for(const k of keys){
+   const el=$(k+i)
+   el.disabled=!auto||(group!=='both'&&group!==mode)
+   x[k]=el.valueAsNumber
+  }
+ }
+ truckInputs[i]=auto?x:null
+ if(!auto)return true
+ try{
+  const r=freightCost($('loadKg').valueAsNumber,x)
+  cost.value=r.total.toFixed(2)
+  $('estimate'+i).textContent=(r.air===null?'':fmt(r.air)+' km straight line · ')+fmt(r.km)+' km one way · '+r.trips+' trip(s) · '+rs(r.total)+' total'
+  return true
+ }catch(err){cost.value='';$('estimate'+i).textContent=err.message;return false}
+}
+function resetFreight(){
+ for(const i of [0,1]){
+  methods[i]='manual'
+  $('method'+i).value='manual'
+  updateFreight(i)
+ }
+}
+;(()=>{
+ const form=$('routeForm'),out=$('routeResults'),source=$('routeSource')
+ const settings=[['price','Price (₹/kg)',1000000,18,19],['transport','Total transport (₹)',1e9,500,2000],['other','Other charges (₹)',1e9,0,0],['fee','Selling fee (%)',100,0,0],['loss','Spoilage (%)',100,0,0]]
+ $('routeFields').innerHTML=[0,1].map(i=>'<article><h2 id="destination'+i+'">Route '+(i?'B':'A')+'</h2>'+buyerCap(i)+freightFields(i)+settings.map(([key,label,max,a,b])=>'<label>'+label+'<input type=number required min=0 step="'+(key==='price'?'0.001':'0.01')+'" max="'+max+'" id="'+key+i+'" value="'+(i?b:a)+'"></label>').join('')+'</article>').join('')
+ resetFreight()
+ const clear=()=>out.replaceChildren()
+ const extras=new Set()
+ let serial=2
+ const clearExtras=()=>{extras.clear();$('extraOffers').replaceChildren();$('addOffer').disabled=false;serial=2}
+ $('addOffer').onclick=()=>{
+  if(extras.size>=6)return
+  const i=serial++,card=document.createElement('article')
+  card.innerHTML='<div class=line><b>Offer '+(i+1)+'</b><button type=button id="removeOffer'+i+'">Remove</button></div><label>Buyer name<input id="buyerLabel'+i+'" type=text maxlength=50 required placeholder="Buyer or market"></label>'+buyerCap(i)+
+   settings.map(([key,label,max])=>'<label>'+label+'<input required type=number min=0 step="'+(key==='price'?'0.001':'0.01')+'" max="'+max+'" id="'+key+i+'" value="'+(['price','transport'].includes(key)?'':'0')+'"></label>').join('')
+  $('extraOffers').append(card);extras.add(i);clear()
+  $('removeOffer'+i).onclick=()=>{card.remove();extras.delete(i);clear();$('addOffer').disabled=false}
+  $('addOffer').disabled=extras.size>=6
+  $('buyerLabel'+i).focus()
+ }
+ form.onreset=clearExtras
+
+ form.oninput=e=>{clear();updateFreight(0);updateFreight(1);if(e.target.id.startsWith('price'))source.textContent='Manual prices. Confirm both offers for the same quality and date.'}
+ $('routeDemo').onclick=()=>{
+  form.reset();resetFreight();clear()
+  for(const i of [0,1])$('destination'+i).textContent=i?'Route B':'Route A'
+  source.textContent='Illustrative prices and costs. Replace with actual offers and expenses.'
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();clear()
+  if(!updateFreight(0)||!updateFreight(1)){out.textContent='Check the freight inputs above.';return}
+  const kg=$('loadKg').valueAsNumber
+  try{
+   const goal=$('profitGoal').value===''?null:$('profitGoal').valueAsNumber
+   const production=$('growing').value===''?null:$('growing').valueAsNumber
+   const ids=[0,1,...extras]
+   const values=ids.map(i=>Object.fromEntries(settings.map(([key])=>[key,$(key+i).valueAsNumber])))
+   const money=p=>(p<0?'−':'')+rs(Math.abs(p)/100)
+   const lot=$('splitLot')
+   if(lot.value||ids.some(i=>$('maxBuy'+i).value)){
+    if(!lot.value)throw Error('Enter a split lot size above or clear the buyer limits to compare whole shipments.')
+    const names=ids.map(i=>i<2?$('destination'+i).textContent:$('buyerLabel'+i).value.trim())
+    if(names.some(n=>!n)||new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw Error('Give each buyer a distinct name.')
+    const offers=ids.map((id,i)=>{
+     const field=$('maxBuy'+id)
+     return {...values[i],cap:field.value?field.valueAsNumber:kg,truck:id<2?truckInputs[id]:null}
+    })
+    const plan=splitPlan(kg,lot.valueAsNumber,offers,production,goal)
+    if(plan.shortage){out.textContent='Buyer capacity falls short by '+fmt(plan.shortage)+' kg after rounding down to full lots. Increase limits or try smaller lots.';return}
+    out.innerHTML='<h2>Split shipment</h2><div class=hero><b>Net proceeds '+money(plan.net)+'</b><p>'+fmt(kg)+' kg · '+fmt(kg/lot.valueAsNumber)+' lots</p><p>'+(plan.profit===null?'Production cost excluded':'Profit '+money(plan.profit))+'</p>'+(plan.gap===null?'':'<b>'+(plan.gap<0?'Below target by ':'Target met · surplus ')+money(Math.abs(plan.gap))+'</b>')+'</div>'+
+    (plan.net<0||plan.profit<0?'<p class=warn>Even the highest-return full shipment loses money. Review the offers.</p>':'')+
+    '<div class=grid>'+plan.rows.map((r,i)=>'<article style="overflow-wrap:anywhere"><b>'+esc(names[i])+'</b><p>Ship '+fmt(r.weight)+' kg · Sell '+fmt(r.sold)+' kg</p><p>Freight '+rs(r.freight)+'</p><b>Net '+money(r.net)+'</b></article>').join('')+'</div><small>Highest net proceeds for the full shipment under the entered lot sizes and limits. No orders placed.</small>'
+    shipmentButtons(out,plan,offers,names,lot.valueAsNumber,production,goal)
+    return
+   }
+   const {rows,delta}=routeReturns(kg,production,values.slice(0,2),goal)
+   const label=i=>esc($('destination'+i).textContent)
+   out.innerHTML='<div class=hero><b>'+(delta===0?'Equal net proceeds':label(delta>0?0:1)+' returns '+money(Math.abs(delta))+' more')+'</b><p>Difference per kg shipped · '+money(Math.abs(delta)/kg)+'</p></div><div class=duo>'+rows.map((r,i)=>'<article><strong>'+label(i)+'</strong><p>Sold '+fmt(r.sold)+' kg · Sales '+money(r.sales)+'</p><p>Selling costs '+money(r.expense)+' including fee '+money(r.commission)+'</p><b>Net proceeds '+money(r.net)+'</b><p>'+money(r.net/kg)+' per kg shipped</p>'+(r.profit===null?'<small>Production cost excluded</small>':'<b>After production cost '+money(r.profit)+'</b>')+'</article>').join('')+'</div>'
+   const bid=p=>p===null?'Unreachable within price range':money(p)+'/kg'
+   if(goal!==null){
+    out.innerHTML+='<h2>Target profit · '+rs(goal)+'</h2><p>Each route shows two alternatives. Negotiate the price while keeping freight fixed, or change freight while keeping the buyer offer fixed.</p><div class=duo>'+rows.map((r,i)=>{
+     const status=r.goalGap===0?'Target met exactly':r.goalGap>0?money(r.goalGap)+' above target':money(-r.goalGap)+' below target'
+     const limit=r.goalFreight<0?'Even free transport leaves a '+money(-r.goalFreight)+' shortfall.':'Maximum total freight · '+money(r.goalFreight)
+     return '<article><strong>'+label(i)+'</strong><p>'+status+'</p><b>Minimum offer · '+bid(r.goalBid)+'</b><p>'+limit+'</p></article>'
+    }).join('')+'</div>'
+   }
+   out.innerHTML+='<h2>Buyer price and freight limits</h2><p>Each limit changes one input and keeps the other route fixed. Minimum offers use whole paise per kg. Matching the other route can still leave a loss.</p><div class=duo>'+rows.map((r,i)=>{
+    const cap=r.freightCap<0?'Even free transport falls short by '+money(-r.freightCap):'Maximum total freight to match '+label(1-i)+' · '+money(r.freightCap)
+    const room=r.freightCap<0?'':r.buffer===0?'Both routes return the same amount.':r.buffer>0?'Freight can rise by '+money(r.buffer)+' before a tie.':'Reduce freight by '+money(-r.buffer)+' to tie.'
+    return '<article><strong>'+label(i)+'</strong><p>'+(r.profit===null?'Cover selling costs only':'Cover all entered costs')+' · <b>'+bid(r.costBid)+'</b></p><p>Match or beat '+label(1-i)+' · <b>'+bid(r.matchBid)+'</b></p><hr><p>'+cap+'</p><small>'+room+'</small></article>'
+   }).join('')+'</div>'
+   if(extras.size){
+    const names=ids.map(i=>i<2?$('destination'+i).textContent:$('buyerLabel'+i).value.trim())
+    if(names.some(n=>!n)||new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw Error('Give each buyer a distinct name.')
+    const ranked=rankOffers(kg,production,values,goal)
+    const warning=ranked[0].profit!==null&&ranked[0].profit<0?'Every offer produces a loss after entered costs.':ranked[0].net<0?'All offers have negative net proceeds.':ranked[0].goalGap<0?'No offer meets your profit target.':''
+    out.innerHTML='<h2>Buyer ranking</h2><p>Highest net proceeds first. Each offer covers the entire shipment.</p><p class=warn>'+warning+'</p><div class=grid>'+ranked.map(r=>{
+     const status=goal===null?'':(r.goalGap>=0?'Target met':'Short by '+money(-r.goalGap))+' · Minimum offer '+bid(r.goalBid)
+     return '<article style="overflow-wrap:anywhere"><strong>#'+r.rank+' · '+esc(names[r.index])+'</strong><p>Offer ₹'+values[r.index].price.toLocaleString('en-IN',{maximumFractionDigits:3})+'/kg · Sold '+fmt(r.sold)+' kg</p><b>Net proceeds '+money(r.net)+'</b><p>'+(r.profit===null?'Production cost excluded':'Profit '+money(r.profit))+'</p><small>'+status+'</small></article>'
+    }).join('')+'</div><h2>First two routes only</h2>'+out.innerHTML
+   }
+  }catch(err){out.textContent=err.message}
+ }
+})()
+function useMatchedPrices(places,prices,note){
+ const button=document.createElement('button')
+ button.textContent='Compare net returns · '+note
+ button.onclick=()=>{
+  $('routeForm').reset();resetFreight()
+  for(const i of [0,1]){
+   $('destination'+i).textContent=places[i]
+   $('price'+i).value=prices[i].toFixed(3)
+   for(const key of ['transport','other','loss','fee'])$(key+i).value=''
+  }
+  $('loadKg').value=''
+  $('routeResults').replaceChildren()
+  $('routeSource').textContent=note+' · Stored median prices. Confirm buyer offers. Enter costs and percentages for each route, including zeros.'
+  document.querySelector('[data-tab=returns]').click()
+  $('loadKg').focus()
+ }
+ document.getElementById('answer').append(button)
+}
+
+ const prompts={
+  plan:['What should I cultivate?','show crop plan allocation','what should I plant','how many acres can I grow'],
+  water:['How much irrigation do I need?','water budget','limited water','water left'],
+  loss:['What if prices fall by 20%?','price drop','lower selling price','price decline'],
+  market:['Tomato price in Andhra Pradesh','Show the selected mandi price','latest market quote','mandi rates','market price'],
+  demand:['Which crops have highest demand?','buyer demand forecast','projected demand','demand next year'],
+  weather:['How much rain this week?','weather forecast','rainfall next week'],
+  history:['How much was delivered?','my orders','delivery history','fulfilled orders']
+ }
+ const words=q=>[...new Set(q.toLowerCase().match(/[a-z]+/g)||[])].filter(w=>!['the','a','in','on','what','my','which','show','i','if','for','do','has','is','of','this','by','how','much','have','should','are','to','can','me','next','week','year','selected'].includes(w))
+ const docs=Object.entries(prompts).flatMap(([k,v])=>v.map(s=>[k,words(s)]))
+ const idf=new Map()
+ for(const [,tokens] of docs)for(const t of tokens)idf.set(t,(idf.get(t)||0)+1)
+ const weight=t=>(1+Math.log((docs.length+1)/((idf.get(t)||0)+1)))**2
+ const norm=t=>Math.sqrt(t.reduce((s,x)=>s+weight(x),0))
+ function match(q){
+  const tokens=words(q)
+  const scores={}
+  for(const [k,terms] of docs){
+   const score=terms.filter(t=>tokens.includes(t)).reduce((s,t)=>s+weight(t),0)/(norm(tokens)*norm(terms)||1)
+   scores[k]=Math.max(scores[k]||0,score)
+  }
+  const [first,second]=Object.entries(scores).sort((a,b)=>b[1]-a[1])
+  return first[1]>=0.42&&first[1]-second[1]>=0.055?first[0]:null
+ }
+ const answer=$('answer')
+ function say(title,body,source,tab){
+  const card=document.createElement('article')
+  card.style.margin='18px 0'
+  for(const [tag,text] of [['small',source],['h2',title],['p',body]]){
+   const el=document.createElement(tag);el.textContent=text;card.append(el)
+  }
+  if(tab){
+   const link=document.createElement('button'),target=document.querySelector('[data-tab='+tab+']')
+   link.textContent='Open '+target.textContent+' →';link.onclick=()=>target.click();card.append(link)
+  }
+  answer.replaceChildren(card)
+ }
+ function lookupMandi(q){
+ function compareMandi(places,crop,valid,today){
+  const clean=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ')
+  const known=v=>!['','-','na','n/a','unknown','other','others','unspecified','not available'].includes(clean(v))
+  const sides=places.map(state=>valid.filter(r=>r.state===state))
+  const latest=sides.map((rows,i)=>places[i]+' · '+(rows[0]?.last||'no valid quote')).join('\n')
+  const show=(title,body)=>{
+   say(title,body+'\nLatest stored dates for '+crop+'\n'+latest,'Mandi snapshot · series dates only','regional')
+   answer.querySelector('p').style.whiteSpace='pre-line'
+  }
+  if(sides.some(rows=>!rows.length))return show('Missing state quote','No price difference calculated.')
+  const grouped=new Map()
+  sides.forEach((rows,i)=>{
+   for(const r of rows){
+    if(![r.variety,r.grade,r.market].every(known))continue
+    const key=JSON.stringify([r.last,clean(r.variety),clean(r.grade)])
+    if(!grouped.has(key))grouped.set(key,[[],[]])
+    grouped.get(key)[i].push(r)
+   }
+  })
+  const pairs=[...grouped.values()].filter(g=>g.every(rows=>rows.length))
+  if(!pairs.length)return show('No comparable quotes','No shared date with matching variety and grade. Price difference withheld.')
+  const date=pairs[0][0][0].last
+  const median=rows=>{
+   const values=rows.map(r=>r.price).sort((a,b)=>a-b),i=Math.floor(values.length/2)
+   return (values.length%2?values[i]:(values[i-1]+values[i])/2)/100
+  }
+  const blocks=pairs.filter(g=>g[0][0].last===date).map(g=>{
+   const r=g[0][0],prices=g.map(median)
+   const diff=Math.round((prices[1]-prices[0])*1000)/1000
+   const money=x=>'₹'+x.toLocaleString('en-IN',{maximumFractionDigits:3})+'/kg'
+   const details=g.map((rows,i)=>places[i]+' · '+money(prices[i])+' median · '+rows.length+' quote(s) · '+rows.slice(0,3).map(v=>v.market).join(', ')+(rows.length>3?'…':''))
+   return [r.variety+' · '+r.grade,...details,diff===0?'Equal medians':places[diff>0?1:0]+' higher by '+money(Math.abs(diff))].join('\n')
+  })
+  show(crop+' · '+(date<today?'Historical match':'Matched quotes')+' · '+date,blocks.join('\n\n')+'\nThese observations exclude transport and fees. They do not represent statewide prices.')
+  for(const g of pairs.filter(g=>g[0][0].last===date)){
+   const r=g[0][0]
+   useMatchedPrices(places,g.map(median),[crop,date,r.variety,r.grade].join(' · '))
+  }
+ }
+
+  const report=(title,body)=>say(title,body,'Mandi snapshot · latest stored observations','regional')
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+  const states={'andhra pradesh':'Andhra Pradesh',ap:'Andhra Pradesh',karnataka:'Karnataka',ka:'Karnataka','tamil nadu':'Tamil Nadu',tn:'Tamil Nadu',telangana:'Telangana',ts:'Telangana',tg:'Telangana'}
+  const crops={tomatoes:'Tomato',onions:'Onion',bananas:'Banana',potatoes:'Potato',mangoes:'Mango',groundnuts:'Groundnut',corn:'Maize',bajra:'Bajra (Pearl Millet/Cumbu)','pearl millet':'Bajra (Pearl Millet/Cumbu)','foxtail millet':'Foxtail Millet (Navane)',ragi:'Ragi (Finger Millet)','finger millet':'Ragi (Finger Millet)',jowar:'Jowar (Sorghum)',sorghum:'Jowar (Sorghum)','green gram':'Green Gram (Moong)(Whole)',moong:'Green Gram (Moong)(Whole)'}
+  for(const c of [...names,...markets.map(m=>m.crop)])crops[norm(c)]=c
+  for(const r of markets)states[norm(r.state)]=r.state
+  let rest=' '+norm(q)+' '
+  function take(dict){
+   const found=new Set()
+   for(const key of Object.keys(dict).filter(Boolean).sort((a,b)=>b.length-a.length)){
+    const token=' '+key+' '
+    if(rest.includes(token)){found.add(dict[key]);rest=rest.replaceAll(token,' ')}
+   }
+   return [...found]
+  }
+  const places=take(states),products=take(crops)
+  const comparing=/\b(compare|versus|vs|between)\b/.test(q)
+  if(comparing)rest=rest.replace(/\b(compare|between|and|versus|vs|with)\b/g,' ')
+  rest=rest.replace(/\b(what|s|is|the|a|show|me|give|please|latest|stored|mandi|market|quote|quotes|price|prices|rate|rates|for|of|in|at|per|kg|selected|how|much|does|cost|today|current)\b/g,'').trim()
+  if(rest||(comparing?(places.length!==2||products.length!==1):places.length>1)||products.length>1||/[^\x00-\x7F]/.test(q.replace(/[’‘]/g,'')))
+   return report(comparing?'Specify one crop and two states':'Please specify one crop and state','Try “Compare potato prices in AP and Telangana” or “Tomato price in Andhra Pradesh”.')
+  if(!markets.length)return report('Market data unavailable','Check Regional markets and try again after the report loads.')
+  const selected=!places.length&&!products.length
+  if(!selected&&(!places.length||!products.length))return report('Include both crop and state','Try “Tomato price in Andhra Pradesh”. For your active selection, ask “Show the selected mandi price”.')
+  const state=selected?$('region').value:places[0],crop=selected?$('commodity').value:products[0]
+  const today=new Date(Date.now()+19800000).toISOString().slice(0,10)
+  const valid=markets.filter(v=>(comparing?places.includes(v.state):v.state===state)&&v.crop===crop&&Number.isFinite(v.price)&&v.price>0&&/^\d{4}-\d\d-\d\d$/.test(v.last)&&Number.isFinite(Date.parse(v.last))&&new Date(v.last).toISOString().slice(0,10)===v.last&&v.last<=today)
+  valid.sort((a,b)=>b.last.localeCompare(a.last)||String(a.market).localeCompare(String(b.market)))
+  if(comparing)return compareMandi(places,crop,valid,today)
+  if(!valid.length)return report('No stored quote · '+crop+' · '+state,'There is no valid observation for this pair. No substitute was used.')
+  const date=valid[0].last,day=valid.filter(v=>v.last===date)
+  const rows=day.slice(0,3).map(v=>v.market+' · '+v.variety+' · '+v.grade+' · '+rs(v.price/100)+'/kg')
+  report(crop+' · '+state+' · '+date,rows.join('\n')+'\nShowing '+rows.length+' of '+day.length+' observations for this date. '+(date<today?'Historical snapshot. ':'')+'Check grade and variety before comparing. This is not a live offer.')
+  answer.querySelector('p').style.whiteSpace='pre-line'
+ }
+ function ask(raw){
+  const q=raw.trim().toLowerCase(),kind=match(q)
+  const help=()=>say('Try a sample question','I can explain the current plan, test a percentage price drop, or summarize a selected report. Choose a topic above.','No reliable match')
+  if(/\b(compare|versus|vs)\b/.test(q)||kind==='market'||(/\b(mandi|prices?|rates?|quotes?)\b/.test(q)&&!/\b(fall|falls|drop|drops|decline|down|lower|decrease|increase|rise)\b|%/.test(q)))return lookupMandi(q)
+  if(!kind)return help()
+  if(kind!=='loss'&&/\d/.test(q)&&!(kind==='plan'&&/^\D*\d+ acres?\D*$/.test(q)))return help()
+  if(kind==='weather'){
+   const total=$('seven').querySelector('.money')
+   return say(total?total.textContent:'Weather needed',total?'Seven-day precipitation at your last loaded location. Check the daily breakdown before scheduling irrigation.':'Choose a point and click Load weather. This assistant never requests your location.','Weather & soil · Open-Meteo','weather')
+  }
+  if(kind==='history'){
+   const r=!$('historyBody').hidden&&accountData?.rows[Number($('historyCrop').value)]
+   return say(r?r.crop+' · '+fmt(r.fulfilled)+' kg delivered':'No loaded order history',r?fmt(r.open)+' kg open and '+fmt(r.cancelled)+' kg cancelled. Includes any lab orders.':'Refresh My orders to check your account.','My orders · selected crop','account')
+  }
+  if(kind==='demand'){
+   const weekly=/week/.test(q),n=weekly?4:12
+   const rows=signals.filter(r=>r.metric==='Buyer demand'&&r.unit==='kg'&&r.frequency===(weekly?'Weekly':'Monthly')&&r.future?.length===n&&r.forecast?.length===n&&r.forecast.every(x=>Number.isFinite(x)&&x>=0))
+   const total=r=>r.forecast.reduce((a,b)=>a+b,0)
+   if(!rows.length||!rows.every(r=>JSON.stringify(r.future)===JSON.stringify(rows[0].future)))return say('No comparable periods','Check the stored outlook.','Simulated demand','outlook')
+   rows.sort((a,b)=>total(b)-total(a))
+   return say('Simulated buyer demand · '+rows[0].future[0]+' to '+rows[0].future.at(-1),rows.slice(0,3).map((r,i)=>(i+1)+'. '+r.crop+' · '+fmt(total(r))+' kg').join('   /   ')+'. These totals come from synthetic trades. They cannot establish real local demand.','Synthetic demo · stored forecast','outlook')
+  }
+  const acres=q.match(/(\d+) acres?/)
+  if(!lastAllocation||$('out').hidden||(acres&&Number(acres[1])!==lastAllocation.d.acres))return say('Calculate a matching plan first','Set your farm size, buyer limits and usable water in Crop planner. Check the fit assumptions and click Calculate allocation.','Planner inputs required','plan')
+  const {d,z}=lastAllocation,source=d.state+' · '+d.season+' · '+d.acres+' acres · planner scenario'
+  if(kind==='loss'){
+   const m=q.match(/(\d+(?:\.\d+)?)\s*(%|percent\b)/)
+   if(!m||Number(m[1])>100||(q.match(/\d+(?:\.\d+)?/g)||[]).length!==1||!/\b(drop|decline|fall|decrease|lower|down|drops|falls)\b/.test(q)||/yield|cost|increase|rise|up\b|[-−]/.test(q))return help()
+   const net=Math.round(((z.margin+z.cost)*(1-Number(m[1])/100)-z.cost)*100)/100
+   return say('Price drop of '+m[1]+'% · '+(net<0?'loss ':'margin ')+rs(Math.abs(net)),'Base margin '+rs(z.margin)+'. This changes selling prices alone across the allocated crops. Acreage, yield and expenses stay fixed. All output is assumed sold.',source,'plan')
+  }
+  if(kind==='water')return say(fmt(z.water)+' of '+fmt(d.water)+' m³ allocated',fmt(d.water-z.water)+' m³ remain. Use Compare three plans to test cuts in available water. Verify water quality separately.',source,'plan')
+  const list=z.rows.filter(r=>r.acres).map(r=>r.name+' · '+r.acres+' ac')
+  say(list.length?'One-season allocation':'No feasible profitable allocation',(list.join(' / ')||'Check buyer limits, crop fit and budget')+'. '+z.unused+' ac unused. Base margin '+rs(z.margin)+'. The planner uses your entered assumptions. It cannot predict next year’s harvest.',source,'plan')
+ }
+ for(const [k,[prompt]] of Object.entries({...prompts,compare:["Compare potato prices in AP and Telangana"]})){
+  const button=document.createElement('button');button.textContent=prompt
+  button.onclick=()=>{$('question').value=prompt;ask(prompt)}
+  $('examples').append(button)
+ }
+ $('askAdvisor').onsubmit=e=>{e.preventDefault();ask($('question').value)}
+ $('question').oninput=()=>answer.replaceChildren()
+ $('clearAnswer').onclick=()=>{$('question').value='';answer.replaceChildren()}
+ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>answer.replaceChildren()))
+})()
+;(()=>{
+ const enabled='@AI_ON@'==='true'
+ const q=$('ragQuestion'),out=$('ragAnswer'),run=$('ragRun'),opt=$('useModel')
+ const vectors=$('useVectors')
+ $('optIn').hidden=!enabled
+ $('aiStatus').textContent=enabled?'Local · Optional OpenAI':'Local retrieval'
+ let revision=0
+ function clear(){revision++;out.replaceChildren();run.disabled=false;opt.checked=false;vectors.checked=false;$('vectorOption').hidden=true;run.textContent='Find sources'}
+ opt.onchange=()=>{vectors.checked=false;$('vectorOption').hidden=!opt.checked;run.textContent=opt.checked?'Generate with sources':'Find sources'}
+ q.oninput=clear
+ $('ragClear').onclick=()=>{clear();q.value=''}
+ for(const sample of ['How do buyer limits affect split shipments?','What is the tomato price in Andhra Pradesh?','How is irrigation water estimated?','Why is the delivery forecast withheld?']){
+  const b=document.createElement('button');b.textContent=sample
+  b.onclick=()=>{clear();q.value=sample;q.focus()}
+  $('ragExamples').append(b)
+ }
+ $('ragForm').onsubmit=async e=>{
+  e.preventDefault()
+  if(!q.value.trim()||run.disabled)return
+  const id=++revision,gen=enabled&&opt.checked
+  const hybrid=gen&&vectors.checked
+  vectors.checked=false;$('vectorOption').hidden=true;opt.checked=false;run.disabled=true;run.textContent='Find sources'
+  out.textContent=gen?'Retrieving and generating…':'Searching local evidence…'
+  try{
+   const response=await fetch('/auth/research',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8','X-Agri-CSRF':'@CSRF@','X-Agri-Generate':gen?'1':'0','X-Agri-Hybrid':hybrid?'1':'0'},body:q.value.trim()})
+   if(!response.ok)throw Error(({401:'Session expired. Sign in again.',403:'Reopen Crop intelligence to renew this session.',503:'Service unavailable or launch allowance exhausted. Use local retrieval or contact the operator.',429:'Busy or generation limit reached. Try local retrieval or wait a minute.'})[response.status]||'Research unavailable. Check the portal and retry.')
+   const data=await response.json()
+   if(id!==revision)return
+   out.replaceChildren()
+   const line=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+   line(out,'h2',({generated:'AI summary',fallback:'Local fallback',unavailable:'No match',local:'Local evidence'})[data.mode])
+   line(out,'p',data.answer)
+   const list=line(out,'div','');list.className='grid'
+   data.sources.forEach((s,i)=>{
+    const box=line(list,'article','')
+    line(box,'small','Source '+(i+1)+(data.cited.includes(String(i+1))?' · Cited':''))
+    line(box,'b',s.title).style.display='block'
+    line(box,'p',s.text)
+   })
+   line(out,'small',data.method+' · '+data.sources.length+' sources · '+data.elapsedMs+' ms')
+  }catch(err){if(id===revision)out.textContent=err.message}
+  finally{if(id===revision)run.disabled=false}
+ }
+})()
+</script></body></html>

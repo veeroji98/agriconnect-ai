@@ -1,0 +1,16 @@
+[Unit]
+Description=AgriConnect invite-only startup
+After=network-online.target time-sync.target docker.service agri-stop.timer agri223.service
+Wants=network-online.target
+Requires=docker.service
+ConditionPathExists=/opt/agri225/installed.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/agri225/boot.py boot
+TimeoutStartSec=14min
+RemainAfterExit=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

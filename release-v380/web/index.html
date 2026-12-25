@@ -1,0 +1,82 @@
+<!doctype html><html lang="en" data-base="V36.1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join AgriConnect AI</title><link rel="stylesheet" href="ui.css"><script defer src="ui.js"></script>
+<header><a href="https://agriconnectai.com/">🌱 AgriConnect <b>AI</b></a><a href="/auth/">Demo sign-in ↗</a></header>
+<main><aside><strong>MEMBER PILOT · V38.0</strong><h1>From your field<br>to their table.</h1><p>Tell us what you grow, buy or source so we can tailor your first steps.</p><div aria-hidden="true"></div></aside>
+<section><p id="msg" role="status" tabindex="-1">Checking your session…</p>
+<form id="entry" hidden><button id="sso" type="button">Sign in with Keycloak →</button><h2>Create your account</h2>
+<label>Username<input name="user" autocomplete="username" required pattern="[A-Za-z][A-Za-z0-9_]{3,29}" maxlength="30"></label><small>4–30 letters, numbers or underscores. Start with a letter. Use a nickname.</small>
+<label>Passphrase<input name="pass" type="password" required minlength="15" maxlength="128" autocomplete="new-password"></label><small>15–128 characters. Save it securely. Save a one-time recovery code after signing in.</small>
+<label id="notice"><input type="checkbox" name="consent" value="yes" required>I agree to create a Keycloak identity and store my username, protected password, consent time, preferences and saved plans, plus profile, addresses, activity, reviews, dispute details, simulation history, cart items, listings and requests I choose to make on the Mumbai server until I delete my profile or the pilot ends. Identity backups may remain after deletion. I understand pilot data may be lost.</label>
+<button>Create account</button><button type="button" class="link" id="switch">Upgrade a V36.0 account</button></form>
+<details id="recovery" hidden><summary>Recover my account</summary><form id="recover">
+<label>Member username<input name="username" required autocomplete="username"></label>
+<label>One-time recovery code<input name="code" type="password" maxlength="64" required autocomplete="off"></label>
+<label>New passphrase<input name="password" type="password" minlength="15" maxlength="128" autocomplete="new-password" required></label>
+<button>Reset passphrase</button></form></details>
+<form id="prefs" hidden><h2>Make it yours</h2>
+<label>I’m joining as a<select name="interest"><option>Farmer</option><option>Consumer</option><option>Business</option></select></label>
+<label>Crop interest<select name="topic"><option>Vegetables</option><option>Fruit</option><option>Grains</option><option>Millets</option><option>Pulses</option><option>Other</option></select></label>
+<label>Preferred language<select name="language"><option>English</option><option>Telugu</option><option>Hindi</option><option>Tamil</option></select></label>
+<small>Language is saved for future updates. This pilot is in English.</small><button>Save preferences</button></form>
+<article hidden>
+<div class="banner"><div><span class="eyebrow" id="welcome"></span><h2></h2><p id="summary"></p></div><button id="edit">Preferences</button>
+<svg viewBox="0 0 400 180" aria-hidden="true"><circle cx="275" cy="85" r="55" fill="#ffdd86"/><path fill="#74a95a" d="M0 180Q260 115 400 40V180"/><path fill="#e4bb5e" d="M50 180Q260 84 400 122V180"/><path fill="#25674f" d="M0 74Q160 84 380 180H0"/><path d="M0 101Q130 101 282 180M0 134Q112 134 200 180M230 180Q300 140 400 144" fill="none" stroke="#aad05e" stroke-width="10"/></svg></div>
+<div class="metrics"></div>
+<button id="openMarket" aria-controls="market">Marketplace · Activity &amp; profile</button>
+<div id="market" hidden>
+<div id="tools380">
+<details id="personal"><summary>Profile &amp; saved addresses</summary>
+<form id="address"><label>Display name<input name="display" maxlength="48"></label>
+<label>Home address<input name="home" maxlength="160"></label>
+<label>Work address<input name="work" maxlength="160"></label>
+<small>Private to your profile. Addresses are not sent to farmers.</small>
+<button>Save profile</button></form>
+<p>Member ID <span id="memberId"></span></p>
+<button id="issueCode">Generate a recovery code</button>
+<small>Save your code offline. Generating another code replaces it. Sign in again if more than five minutes have passed.</small>
+<output id="codeOut"></output></details>
+<details><summary id="newsTitle">Activity</summary>
+<button id="markRead">Mark all read</button><div id="news"></div></details>
+<details id="operator" hidden><summary>Administration</summary><div id="adminInfo"></div></details>
+</div>
+<div class="boardhead"><h3 id="marketTitle"></h3><button class="link" id="refreshMarket">Refresh market</button></div>
+<small><span id="gatewayLabel"></span> Delivery updates are entered by farmers. Disputes are visible to administrators.</small>
+<p role="status" id="tradeStatus"></p>
+<label>Find produce<input type="search" id="search" maxlength="48" placeholder="Search crops"></label>
+<div id="cart" hidden>
+<div class="boardhead"><h3 id="cartHeading">Your cart</h3><strong id="subtotal"></strong></div>
+<div id="cartItems"></div><button id="reviewBtn">Review checkout →</button>
+</div>
+<dialog id="review" aria-labelledby="reviewTitle">
+<h3 id="reviewTitle">Review your order</h3><div id="reviewItems"></div>
+<h4 id="reviewTotal"></h4><p>Each lot creates a separate order for its farmer to accept. After acceptance you can simulate payment. Placing this order does not collect money. Delivery is outside this pilot.</p>
+<div class="pair"><button class="link" id="backCart">Edit cart</button><button id="place">Place orders</button></div>
+</dialog>
+<h3>My orders</h3><label class="sr" for="ordersFilter">Order status</label>
+<select id="ordersFilter"><option value="">All statuses</option><option>Requested</option><option>Accepted</option><option>Received</option><option>Cancelled</option></select>
+<div id="orders"></div>
+<div id="paymentPanel">
+<div class="boardhead"><h3>Transaction history</h3><span id="eventCount"></span></div>
+<p>Simulation only · No money moves. Receipts are text files for testing.</p>
+<label class="sr" for="paymentFilter">Simulated result</label>
+<select id="paymentFilter"><option value="">All results</option><option>Paid</option><option>Declined</option><option>Refunded</option></select>
+<div id="history365"></div>
+</div>
+
+<h3 id="stocks"></h3><div id="lots"></div>
+
+</div>
+<div class="boardhead"><h3 id="listTitle"></h3><button id="add"></button></div>
+<div class="filters"><label class="sr" for="filter">Filter by progress</label><select id="filter"></select><button class="link" id="refresh">Refresh</button></div>
+<div id="list"></div>
+<dialog aria-labelledby="heading"><form id="plan">
+<h3 id="heading"></h3>
+<label><span id="itemLabel"></span><input name="item" maxlength="48" required></label>
+<label><span id="detailLabel"></span><input name="detail" maxlength="48"></label>
+<div class="pair"><label>Quantity (kg)<input name="kg" type="number" inputmode="decimal" min="0.001" step="0.001" max="999999.999" required></label>
+<label>₹ per kg<input name="rate" type="number" inputmode="decimal" min="0.01" step="0.01" max="999999.99" required></label></div>
+<label><span id="dateLabel"></span><input name="date" type="date" min="2000-01-01" max="2099-12-31" required></label>
+<output id="estimate"></output><p role="alert" id="warning"></p>
+<div class="pair"><button type="button" class="link" id="cancel">Cancel</button><button>Save item</button></div></form></dialog>
+</article>
+<footer hidden><button class="link" id="out">Sign out of portal</button><button class="link" id="remove">Delete account</button></footer>
+<small>Your plans are private. Saving a plan does not place an order or collect payment.</small></section></main></html>

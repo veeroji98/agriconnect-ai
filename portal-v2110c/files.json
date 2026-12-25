@@ -1,0 +1,23 @@
+{
+  "ReadApi.java": "5f5aa72011913d3f201c0800b03db79c7a00059c144ed66b2ea7917efea8760c",
+  "bridge.py": "c017d9d7053fce75370178d5520fc95ab7b0efbf905354731c1eecea23dedd7c",
+  "demo.json": "e82423c5a8a8624ed12fde1b227c557d09fedf1f718874b4ec8ad44cdfbcba2d",
+  "install.py": "ecea1cfc334c2b3866949af6d33965d484e3bc172400699a651a8f4642bcec1a",
+  "realm.py": "d288d099fade7bdcc781be86d4da18d467d033cf327f225cdd98fe9ce085908e",
+  "security-v19/Demand.java": "9e047fe1d4d385a29680f0fbe7f89e14fa4d46594599cc5069064a766971c24b",
+  "security-v19/Drafts.java": "724997fbdb37666c3a75f1c857a85ea73103dfb0ca704f63e82f1ee49f36d99d",
+  "security-v19/Insights.java": "d794cdc0265e562c2b52135f209252fd5ca771374b44141740219f941d800b5b",
+  "security-v19/Market.java": "6e42606337ffed4819ba602a03d63871d4df8219df9de8f8e1deac0d97433258",
+  "security-v19/Membership.java": "49d8c0445328235d247692266f7b6cbe207c980d89d32e5e91a52e46b4f4e850",
+  "security-v19/Orders.java": "6722fe2a4189ca3b23425f1922241826e675c9ad61b66d0835493464ca05246c",
+  "security-v19/PaidBudget.java": "44a1f74b3de61f6d9180f2e614e126f60e3295661c792ecbeeb2e1a86bb36ae5",
+  "security-v19/Portal.java": "524f0619510697748e349fbe590c3e2738f4aca40c14064e7cdb76f49c6cb0a7",
+  "security-v19/Records.java": "2d0a8b35fdb69ec3b0477eff609d63e2fbaac1678a3ceed705442f404f345466",
+  "security-v19/Research.java": "f3180c1e465a22587c269bb80862a1188ef063cd06dba360993c3cef8bad238a",
+  "security-v19/demo.json": "e82423c5a8a8624ed12fde1b227c557d09fedf1f718874b4ec8ad44cdfbcba2d",
+  "security-v19/insights.html": "910f89dddb3e28a6daf88831e09d5494d3171f9a2dec90779521ad53b456eddb",
+  "security-v19/portal.html": "f58353b3b9e3672af0300260e649134dbf0c52e1a30a8e415cd1f830775dbc41",
+  "security-v19/records.py": "5f6a0d1fb8dea4660d4969512862a5f3c6d468ddd36e7ea998661248894a6224",
+  "security-v19/research.py": "4ed47bd2d4f798a5430ede1ff5a65756ad819d4ccd853edfe2de9c0097e2a286",
+  "verify.py": "2dcb0489c7ddda0097144f9da2ac9bd405fe359e80bce4408e91e439dc6469dc"
+}

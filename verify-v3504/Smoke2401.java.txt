@@ -1,0 +1,18 @@
+import com.sun.net.httpserver.*;
+import java.net.*;
+import java.nio.file.*;
+class Smoke2401 {
+ public static void main(String[] a) throws Exception{
+  var portal=new Portal(null,Path.of("account"));
+  portal.sessions.put("s".repeat(43),new Portal.Session("Farmer",Portal.now()+600,"00000000-0000-0000-0000-000000000001","dummy"));
+  portal.sessions.put("b".repeat(43),new Portal.Session("Business",Portal.now()+600,"00000000-0000-0000-0000-000000000003","dummy"));
+  portal.sessions.put("c".repeat(43),new Portal.Session("Consumer",Portal.now()+600,"00000000-0000-0000-0000-000000000002","dummy"));
+  portal.sessions.put("x".repeat(43),new Portal.Session("Farmer",Portal.now()+600,"00000000-0000-0000-0000-000000000003","dummy"));
+  var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+  server.createContext("/auth/",portal);
+  var pool=java.util.concurrent.Executors.newFixedThreadPool(4); server.setExecutor(pool); server.start();
+  System.out.println(server.getAddress().getPort());
+  System.in.read();
+  server.stop(0); pool.shutdownNow();
+ }
+}

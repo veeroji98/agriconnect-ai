@@ -1,0 +1,9 @@
+[Unit]
+Description=AgriConnect timed demo backup
+[Timer]
+OnActiveSec=12min
+OnUnitActiveSec=45min
+AccuracySec=10s
+Unit=agri227.service
+[Install]
+WantedBy=timers.target

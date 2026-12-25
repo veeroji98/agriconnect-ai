@@ -1,0 +1,10 @@
+[Unit]
+Description=AgriConnect PostgreSQL backup and S3 readback
+After=docker.service network-online.target agri-stop.timer
+Requires=docker.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/agri227/backup.py backup
+TimeoutStartSec=10min
+UMask=0077
+Nice=10

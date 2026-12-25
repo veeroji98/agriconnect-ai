@@ -1,0 +1,86 @@
+{
+    admin off
+    persist_config off
+    servers {
+        protocols h1 h2
+    }
+}
+(kc) {
+    reverse_proxy KCIP:8080 {
+        transport http {
+            versions 1.1
+            dial_timeout 4s
+            response_header_timeout 40s
+            keepalive off
+        }
+        header_up Host auth.agriconnectai.com
+        header_up X-Forwarded-Host auth.agriconnectai.com
+        header_up X-Forwarded-Proto https
+        header_up X-Forwarded-Port 443
+        header_up -Forwarded
+        header_up -X-Forwarded-Prefix
+    }
+}
+agriconnectai.com {
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        Cache-Control no-store
+        Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+    }
+    root * /run/agri224/site
+    file_server
+}
+www.agriconnectai.com {
+    redir https://agriconnectai.com/ 308
+}
+app.agriconnectai.com {
+    header -Server
+    request_body {
+        max_size 128KB
+    }
+    redir / /auth/ 302
+    handle /auth/* {
+        reverse_proxy 127.0.0.1:18430 {
+            transport http {
+                versions 1.1
+                dial_timeout 4s
+                response_header_timeout 40s
+                keepalive off
+            }
+            header_up Host app.agriconnectai.com
+            header_up -Authorization
+        }
+    }
+    handle {
+        respond 404
+    }
+}
+auth.agriconnectai.com {
+    header -Server
+    request_body {
+        max_size 32KB
+    }
+    @login {
+        method GET POST HEAD
+        path /realms/agri-demo/protocol/openid-connect/auth /realms/agri-demo/login-actions/authenticate /realms/agri-demo/login-actions/restart /resources/*
+    }
+    handle @login {
+        import kc
+    }
+    handle {
+        respond 404
+    }
+}
+http://127.0.0.1:18481 {
+    bind 127.0.0.1
+    @internal path /realms/agri-demo/protocol/openid-connect/token /realms/agri-demo/protocol/openid-connect/certs /realms/agri-demo/protocol/openid-connect/logout
+    handle @internal {
+        import kc
+    }
+    handle {
+        respond 404
+    }
+}

@@ -1,0 +1,19 @@
+/* AgriConnect 235 */
+html.login-pf,html.login-pf body{background:#f6f6ef;color:#133e32;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+html.login-pf body{min-height:100vh;margin:0;background:linear-gradient(#123f34 0 220px,#f6f6ef 220px)}
+.login-pf .login-pf-page{padding:54px 16px 36px}
+.login-pf #kc-header{margin:0 0 30px}
+.login-pf #kc-header-wrapper{color:#fff;text-align:center;font-size:25px;letter-spacing:-1px;font-weight:750;text-transform:none;padding:0;white-space:normal}
+.login-pf #kc-header-wrapper:before{content:"";display:inline-block;width:14px;height:21px;background:#d9ed95;border-radius:100% 0 100% 0;margin-right:10px;vertical-align:middle}
+.login-pf .card-pf{background:white;width:100%;max-width:480px;border:1px solid #dee5db;border-radius:22px;box-shadow:0 14px 48px #153b2914;padding:clamp(22px,5vw,46px);margin:0 auto;box-sizing:border-box}
+.login-pf #kc-page-title{font:normal 36px/1.15 Georgia,serif;color:#123f34;letter-spacing:-1px;text-align:left;margin:0 0 24px}
+.login-pf .form-group{margin-bottom:20px}
+.login-pf label{font-size:15px;color:#21493b;font-weight:600;margin-bottom:7px}
+.login-pf #username,.login-pf #password,.login-pf input[type=email]{min-height:48px;border:1px solid #a7bdb2;border-radius:8px;padding:10px 12px;font-size:16px;color:#143c32;background:white;width:100%;box-sizing:border-box}
+.login-pf #kc-login{background:#124b39;color:white;font:650 16px/1.4 system-ui;border:0;border-radius:10px;min-height:52px;width:100%;cursor:pointer}
+.login-pf #kc-login:hover{background:#0c392b}
+.login-pf #kc-login:disabled{opacity:.66;cursor:wait}
+.login-pf .alert-error,.login-pf #input-error{color:#922d24;font-size:15px;overflow-wrap:anywhere}
+.login-pf a{color:#196144;text-decoration:underline}
+.login-pf :is(input,button,a):focus-visible{outline:3px solid #bc8522!important;outline-offset:3px}
+@media(max-width:520px){.login-pf .login-pf-page{padding:32px 12px}.login-pf #kc-page-title{font-size:30px}}

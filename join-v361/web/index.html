@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join AgriConnect AI</title><link rel="stylesheet" href="ui.css"><script defer src="ui.js"></script>
+<header><a href="https://agriconnectai.com/">🌱 AgriConnect <b>AI</b></a><a href="/auth/">Demo sign-in ↗</a></header>
+<main><aside><strong>MEMBER PILOT · V36.1</strong><h1>From your field<br>to their table.</h1><p>Tell us what you grow, buy or source so we can tailor your first steps.</p><div aria-hidden="true"></div></aside>
+<section><p id="msg" role="status">Checking your session…</p>
+<form id="entry" hidden><button id="sso" type="button">Sign in with Keycloak →</button><h2>Create your account</h2>
+<label>Username<input name="user" autocomplete="username" required pattern="[A-Za-z][A-Za-z0-9_]{3,29}" maxlength="30"></label><small>4–30 letters, numbers or underscores. Start with a letter. Use a nickname.</small>
+<label>Passphrase<input name="pass" type="password" required minlength="15" maxlength="128" autocomplete="new-password"></label><small>15–128 characters. Save it securely. This pilot has no password reset.</small>
+<label id="notice"><input type="checkbox" name="consent" value="yes" required>I agree to create a Keycloak identity and store my username, protected password, consent time and preferences on the Mumbai server until I delete my profile or the pilot ends. Identity backups may remain after deletion. I understand pilot data may be lost.</label>
+<button>Create account</button><button type="button" class="link" id="switch">Upgrade a V36.0 account</button></form>
+<form id="prefs" hidden><h2>Make it yours</h2>
+<label>I’m joining as a<select name="interest"><option>Farmer</option><option>Consumer</option><option>Business</option></select></label>
+<label>Crop interest<select name="topic"><option>Vegetables</option><option>Fruit</option><option>Grains</option><option>Millets</option><option>Pulses</option><option>Other</option></select></label>
+<label>Preferred language<select name="language"><option>English</option><option>Telugu</option><option>Hindi</option><option>Tamil</option></select></label>
+<small>Language is saved for future updates. This pilot is in English.</small><button>Save preferences</button></form>
+<article hidden><h2></h2><p id="summary"></p><h3>Your first step</h3><p id="next"></p><button id="edit">Edit preferences</button></article>
+<footer hidden><button class="link" id="out">Sign out of portal</button><button class="link" id="remove">Delete account</button></footer>
+<small>Profile access only. Marketplace orders, payments and invite-only dashboards remain separate.</small></section></main></html>

@@ -24,3 +24,7 @@ The script verifies the pinned Nimbus 10.11.1 jar from Maven Central. For offlin
 The full original microservice repository, ECR images, homepage, invite-only demo host, IAM, Kafka, Redis, live secrets and runtime state cannot be reconstructed from these packages alone. Preserve the main development branch and its dependencies too. Before AWS access ends, export the deployed container images with their digests and deployment definitions. Copy database dumps, the Keycloak database, encrypted member and demo exchange backups, relevant S3 objects, configuration and keys to independent encrypted storage. Keep recovery keys separately. Verify an isolated restore. Some backup scripts cover only one service. Never commit these archives, production records or credentials to Git.
 
 Production cutover requires a successful data and identity restore, end-to-end tests, monitored service management and a rollback plan. See release-v420/SECURITY.md.
+
+## Project documentation
+
+[Open the AgriConnect AI handbook](docs/agriconnect/README.md)

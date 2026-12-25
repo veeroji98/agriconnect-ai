@@ -1,0 +1,64 @@
+digraph AgriConnect {
+ graph [rankdir=TB,newrank=true, fontname="DejaVu Sans", bgcolor="#f8faf6",pad=.34, nodesep=.31, ranksep=.48, fontcolor="#0a4038", fontsize=23, label="AgriConnect AI    /    Hosted pilot & recovery\n ", labelloc=t,splines=polyline]
+ node [shape=box,style="rounded,filled",color="#9cc6b9",fillcolor="#e1f1e8",fontname="DejaVu Sans",fontsize=11,margin=".15,.10",fontcolor="#123d34"]
+ edge [color="#50786d",fontcolor="#285f52",fontsize=9,fontname="DejaVu Sans",arrowsize=.63]
+ users [label="Farmers   /   Consumers   /   Businesses\nMobile and desktop",fillcolor="#0a4038",fontcolor=white]
+ dns [label="Hostinger DNS   •   Elastic IP"]
+ users -> dns -> proxy
+ subgraph cluster_host {
+  graph [style="rounded,filled",fillcolor="#ffffff",color="#83ac9e",label="MUMBAI    /    ONE TIMED EC2 HOST",fontsize=13]
+  proxy [label="Caddy  •  HTTPS and route policy", fillcolor="#0a4038",fontcolor=white]
+  landing [label="Landing page\nwww redirect"]
+  demo [label="Invite portal\nJava   /auth/"]
+  mem [label="Member service\nJava 21   /join/"]
+  identity [label="Restricted sign-in endpoints\nauth host"]
+  proxy -> {landing demo mem identity}
+  dkc [label="Keycloak\nagri-demo"]
+  mkc [label="Keycloak\nagri-members"]
+  identity -> {dkc mkc}
+  demo -> dkc [label=" OIDC"]
+  mem -> mkc [label=" OIDC"]
+  work [label="Python exchange\nworker per request"]
+  demo -> work -> sqlite
+  node [shape=cylinder,fillcolor="#fff1cd",color="#dbc492"]
+  sqlite [label="SQLite\ndemo exchange"]
+  files [label="Account files\norders + activity"]
+  pg [label="Main PostgreSQL\n4 databases"]
+  dpg [label="Demo PostgreSQL\n2 observed databases"]
+  report [label="Filtered market\nsnapshot"]
+  dkc -> dpg
+  mkc -> pg
+  mem -> files
+  node [shape=box,fillcolor="#e1eff6",color="#99bed0"]
+  feed [label="Importer report\nV42 validation timer"]
+  feed -> report
+  mem -> report [dir=back]
+  legacy [label="Older private services\nGateway, API, orders, inventory\npayment, relay, consumer, analytics"]
+  infra [label="Redis    /    Kafka"]
+  legacy -> infra [dir=both]
+  legacy -> pg
+  host [label="systemd   •   boot and shutdown\nhealth sampling   /   backup tasks"]
+  export [label="Temporary exporter\nSSM tunnel + mutual TLS"]
+  host -> export [style=dashed,label=" transient"]
+  {sqlite files dpg pg} -> export [style=dashed]
+  imgs [label="Docker images\n12 distinct IDs observed"]
+  imgs -> export [style=dashed]
+ }
+ subgraph cluster_cloud {
+  graph [style=rounded,color="#83ac9e",label="AWS SERVICES",fontsize=12]
+  s3 [label="Versioned S3\npg227 archives"]
+  watch [label="SSM heartbeat\nEventBridge + Lambda"]
+  sns [label="SNS incident alerts"]
+  watch -> sns
+ }
+ host -> watch [label=" status"]
+ pg -> s3 [label=" 4 dumps"]
+ s3 -> export [label=" current archives",style=dashed]
+ mac [label="Operator Mac\nEncrypted recovery store",fillcolor="#0a4038",fontcolor=white]
+ export -> mac [label=" transfer"]
+ gh [label="Private GitHub\nPinned source + docs",fillcolor="#deeac2"]
+ repo [label="Mac release checkout\nV42.1 tooling"]
+ repo -> gh [label=" verified source path"]
+ legend [label="Solid arrows show selected routes or dependencies. Dashed arrows show export inputs.\nNo live payment or verified full recovery is implied. Source publication is separate from data backup.",shape=plaintext,fillcolor="#f8faf6",color="#f8faf6",fontsize=10]
+ {mac gh sns} -> legend [style=invis]
+}
